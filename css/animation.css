@@ -1,0 +1,153 @@
+/* ==========================================================================
+   StudentHub — Animation: foundation-level motion only
+   Page transitions, modal transitions, tap feedback. Nothing decorative.
+   All of it is disabled by prefers-reduced-motion (see base.css) and by the
+   `data-motion="reduced"` attribute set from Settings.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Page (view) transition — short fade + 6px rise
+   -------------------------------------------------------------------------- */
+.view {
+  animation: view-in var(--dur-3) var(--ease-out) both;
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Outgoing view during a route change (router adds .is-leaving) */
+.view.is-leaving {
+  animation: view-out var(--dur-2) var(--ease-in-out) both;
+}
+
+@keyframes view-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Modal transitions
+   -------------------------------------------------------------------------- */
+.modal[open] {
+  animation: modal-in var(--dur-3) var(--ease-out);
+}
+
+.modal[open]::backdrop {
+  animation: fade-in var(--dur-3) var(--ease-out);
+}
+
+.modal.is-closing {
+  animation: modal-out var(--dur-2) var(--ease-in-out) forwards;
+}
+
+.modal.is-closing::backdrop {
+  animation: fade-out var(--dur-2) var(--ease-in-out) forwards;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+}
+
+@keyframes modal-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+}
+
+@media (max-width: 479px) {
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+  @keyframes modal-out {
+    to {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Toast
+   -------------------------------------------------------------------------- */
+.toast {
+  animation: toast-in var(--dur-3) var(--ease-out) both;
+}
+
+.toast.is-leaving {
+  animation: toast-out var(--dur-2) var(--ease-in-out) both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Skeleton (used later for async/local-storage hydration)
+   -------------------------------------------------------------------------- */
+.skeleton {
+  border-radius: var(--r-sm);
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 25%,
+    var(--surface-3) 37%,
+    var(--surface-2) 63%
+  );
+  background-size: 400% 100%;
+  animation: skeleton 1.4s var(--ease-in-out) infinite;
+}
+
+@keyframes skeleton {
+  to {
+    background-position: -135% 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Manual "reduced motion" override from Settings
+   -------------------------------------------------------------------------- */
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}

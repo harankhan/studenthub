@@ -1,0 +1,425 @@
+/* ==========================================================================
+   StudentHub — Layout: app shell, app bar, bottom nav, sidebar, page grid
+   Mobile-first. Sidebar takes over at >= 1024px.
+   ========================================================================== */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  /* Safe areas for Android gesture bar / notched devices */
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* --------------------------------------------------------------------------
+   App bar (top)
+   -------------------------------------------------------------------------- */
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-nav);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: calc(var(--appbar-h) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--sp-4) 0;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(140%) blur(12px);
+  -webkit-backdrop-filter: saturate(140%) blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .appbar {
+    background: var(--bg);
+  }
+}
+
+.appbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.appbar__mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-sm);
+  background: var(--c-accent);
+  color: var(--text-on-accent);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0;
+}
+
+.appbar__title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-1);
+}
+
+.appbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-left: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Main scroll region
+   -------------------------------------------------------------------------- */
+.main {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--sp-5) var(--sp-4)
+    calc(var(--bottomnav-h) + var(--sp-8) + env(safe-area-inset-bottom));
+}
+
+/* --------------------------------------------------------------------------
+   Page header block (title + optional description + actions)
+   -------------------------------------------------------------------------- */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-6);
+}
+
+.page-head__text {
+  min-width: 0;
+}
+
+.page-head__title {
+  font-size: var(--fs-h1);
+}
+
+.page-head__desc {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  max-width: 60ch;
+}
+
+/* Section within a page */
+.section {
+  margin-top: var(--sp-7);
+}
+
+.section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+/* --------------------------------------------------------------------------
+   Generic responsive grids
+   -------------------------------------------------------------------------- */
+.grid {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.grid--stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+.grid--cards {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 768px) {
+  .grid--cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid--stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
+   Bottom navigation (mobile / tablet)
+   Home | Subjects | Tasks | AI | Settings
+   ========================================================================== */
+.bottomnav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: var(--z-nav);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: stretch;
+  height: calc(var(--bottomnav-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+  backdrop-filter: saturate(140%) blur(14px);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  border-top: 1px solid var(--border);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .bottomnav {
+    background: var(--bg-elevated);
+  }
+}
+
+.navlink {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: var(--tap-min);
+  padding: var(--sp-2) var(--sp-1);
+  color: var(--text-3);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+  text-decoration: none;
+  transition: color var(--dur-2) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out);
+}
+
+.navlink:hover {
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.navlink:active {
+  background: var(--surface-active);
+}
+
+.navlink__icon {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.navlink[aria-current="page"] {
+  color: var(--text-1);
+}
+
+.navlink[aria-current="page"] .navlink__icon {
+  color: var(--c-accent);
+  transform: translateY(-1px);
+}
+
+/* Active indicator: a restrained 2px accent bar, not a glow */
+.navlink[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 22px;
+  height: 2px;
+  border-radius: 0 0 var(--r-full) var(--r-full);
+  background: var(--c-accent);
+  transform: translateX(-50%);
+}
+
+/* "More" links live in the drawer, shown as a list */
+.navlink--drawer {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+}
+
+.navlink--drawer:hover {
+  background: var(--surface-hover);
+  color: var(--text-1);
+}
+
+.navlink--drawer[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--text-1);
+}
+
+.navlink--drawer[aria-current="page"]::before {
+  display: none;
+}
+
+/* ==========================================================================
+   Sidebar (>= 1024px)
+   ========================================================================== */
+.sidebar {
+  display: none;
+}
+
+.sidebar__section {
+  padding: var(--sp-3) var(--sp-3) var(--sp-1);
+}
+
+.sidebar__foot {
+  margin-top: auto;
+  padding: var(--sp-3);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-2xs);
+  color: var(--text-3);
+}
+
+@media (min-width: 1024px) {
+  .app {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "sidebar appbar"
+      "sidebar main";
+  }
+
+  .appbar {
+    grid-area: appbar;
+    padding-inline: var(--sp-7);
+  }
+
+  /* Brand lives in the sidebar on desktop */
+  .appbar > .appbar__brand,
+  .appbar .appbar__menu {
+    display: none;
+  }
+
+  .main {
+    grid-area: main;
+    padding: var(--sp-7) var(--sp-7) var(--sp-10);
+  }
+
+  .bottomnav {
+    display: none;
+  }
+
+  .sidebar {
+    grid-area: sidebar;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: var(--sp-5) var(--sp-3) var(--sp-3);
+    background: var(--bg-elevated);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+  }
+
+  .sidebar .appbar__brand {
+    display: inline-flex;
+    padding: 0 var(--sp-3) var(--sp-5);
+  }
+
+  .sidebar .navlink {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--sp-3);
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--r-md);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+  }
+
+  .sidebar .navlink[aria-current="page"] {
+    background: var(--surface-2);
+  }
+
+  .sidebar .navlink[aria-current="page"]::before {
+    top: 50%;
+    left: 0;
+    width: 2px;
+    height: 18px;
+    border-radius: var(--r-full);
+    transform: translateY(-50%);
+  }
+
+  .sidebar .navlink__icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --sidebar-w: 268px;
+  }
+}
+
+/* ==========================================================================
+   Drawer ("More" navigation on mobile) — slides from the left
+   ========================================================================== */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: grid;
+  grid-template-columns: min(84vw, 320px) 1fr;
+}
+
+.drawer[hidden] {
+  display: none;
+}
+
+.drawer__scrim {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  background: var(--scrim);
+  opacity: 0;
+  transition: opacity var(--dur-3) var(--ease-out);
+}
+
+.drawer__panel {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: calc(var(--sp-4) + env(safe-area-inset-top)) var(--sp-3) var(--sp-4);
+  background: var(--bg-elevated);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--sh-4);
+  overflow-y: auto;
+  transform: translateX(-100%);
+  transition: transform var(--dur-3) var(--ease-out);
+}
+
+.drawer.is-open .drawer__scrim {
+  opacity: 1;
+}
+
+.drawer.is-open .drawer__panel {
+  transform: translateX(0);
+}
+
+.drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-2) var(--sp-4);
+}
+
+.drawer__group + .drawer__group {
+  margin-top: var(--sp-4);
+}
+
+.drawer__label {
+  padding: 0 var(--sp-3) var(--sp-2);
+}
