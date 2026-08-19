@@ -1,0 +1,666 @@
+/* ==========================================================================
+   StudentHub — Notes module styles (Phase 4, M3: list view)
+   Additive only: no Phase 1/2/3 selector is redefined here.
+   The editor's styles arrive in M4.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Toolbar: subject filter chips, search, sort
+   -------------------------------------------------------------------------- */
+.note-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+
+.note-filters {
+  display: flex;
+  gap: var(--sp-2);
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: var(--sp-1);
+  margin-inline: calc(var(--sp-4) * -1);
+  padding-inline: var(--sp-4);
+}
+
+.note-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.note-filter {
+  /* Contains its .sr-only label so it cannot inflate the page width. */
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  transition: background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+
+.note-filter:hover {
+  border-color: var(--border-strong);
+  color: var(--text-1);
+}
+
+.note-filter:active {
+  transform: scale(0.98);
+}
+
+.note-filter[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--border-accent);
+  color: var(--text-1);
+}
+
+.note-filter__dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: var(--r-full);
+  background: var(--subject-color, var(--text-3));
+}
+
+.note-filter__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+  color: var(--text-3);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.note-filter[aria-pressed="true"] .note-filter__count {
+  background: var(--c-accent);
+  color: var(--text-on-accent);
+}
+
+.note-controls {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+  min-width: 0;
+}
+
+.note-search {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.note-search svg {
+  position: absolute;
+  left: var(--sp-3);
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  transform: translateY(-50%);
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+.note-search .input {
+  padding-left: calc(var(--sp-4) + 20px);
+}
+
+.note-controls__label {
+  display: none;
+  flex: none;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+.note-controls .select {
+  width: auto;
+  min-width: 128px;
+  flex: 0 0 auto;
+}
+
+@media (min-width: 480px) {
+  .note-controls__label {
+    display: inline;
+  }
+
+  .note-controls .select {
+    min-width: 168px;
+  }
+}
+
+@media (min-width: 768px) {
+  .note-toolbar {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .note-filters {
+    margin-inline: 0;
+    padding-inline: 0;
+    flex: 1 1 auto;
+  }
+
+  .note-controls {
+    flex: 0 0 auto;
+  }
+}
+
+/* Tablet: keep the list at a comfortable reading measure (spec §6). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .notes-host {
+    max-width: 760px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Groups
+   -------------------------------------------------------------------------- */
+.note-group + .note-group {
+  margin-top: var(--sp-6);
+}
+
+.note-group__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.note-group__count {
+  font-size: var(--fs-2xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.note-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .note-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (min-width: 1280px) {
+  .note-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Note card
+   -------------------------------------------------------------------------- */
+.note-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  padding-left: calc(var(--sp-4) + 3px);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-1);
+  overflow: hidden;
+  animation: card-in var(--dur-2) var(--ease-out) both;
+  transition: border-color var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+
+.note-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--subject-color, var(--border-strong));
+}
+
+.note-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  box-shadow: var(--sh-2);
+}
+
+.note-card--pinned {
+  border-color: var(--border-accent);
+}
+
+.note-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.note-card__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-tight);
+  line-height: var(--lh-snug);
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* From M4 the title becomes a button that opens the editor. */
+button.note-card__title {
+  cursor: pointer;
+}
+
+button.note-card__title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+button.note-card__title:focus-visible {
+  outline: none;
+}
+
+.note-card:has(button.note-card__title:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.note-card__actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: var(--sp-1);
+  flex: none;
+}
+
+.note-card__actions .icon-btn {
+  width: 36px;
+  height: 36px;
+}
+
+.note-card__pin[aria-pressed="true"] {
+  color: var(--c-accent-strong);
+  background: var(--accent-soft);
+}
+
+:root[data-theme="light"] .note-card__pin[aria-pressed="true"] {
+  color: var(--c-accent);
+}
+
+.note-card__snippet {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  line-height: var(--lh-body);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.note-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.note-card__subject {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  max-width: 18ch;
+}
+
+/* Compact variant reserved for the Subject detail block (M5). */
+.note-card--compact {
+  padding: var(--sp-3);
+  box-shadow: none;
+}
+
+.note-card--compact .note-card__title {
+  font-size: var(--fs-sm);
+  -webkit-line-clamp: 1;
+}
+
+/* ==========================================================================
+   Notes — editor (Phase 4, M4)
+   ========================================================================== */
+
+/* Phone/tablet: list and editor occupy the same space, one at a time. */
+.notes-shell {
+  display: block;
+}
+
+.notes-shell--editing .notes-host {
+  display: none;
+}
+
+.notes-editor-host:empty {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Editor
+   -------------------------------------------------------------------------- */
+.note-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-height: calc(100dvh - var(--appbar-h) - var(--bottomnav-h) - var(--sp-9));
+  animation: view-in var(--dur-2) var(--ease-out) both;
+}
+
+.note-editor--missing {
+  min-height: 0;
+}
+
+.note-editor__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap-min);
+}
+
+.note-editor__bar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-left: auto;
+}
+
+.note-editor__doc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.note-editor__title {
+  width: 100%;
+  padding: var(--sp-2) 0;
+  border: none;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: var(--text-1);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-tight);
+  line-height: var(--lh-snug);
+}
+
+.note-editor__title::placeholder {
+  color: var(--text-3);
+  font-weight: var(--fw-regular);
+}
+
+.note-editor__title:focus-visible {
+  outline: none;
+  border-bottom-color: var(--border-accent);
+}
+
+.note-editor__body {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 44vh;
+  padding: var(--sp-3) 0;
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  resize: none;
+  max-width: 65ch;
+}
+
+.note-editor__body:focus-visible {
+  outline: none;
+}
+
+.note-editor__body::placeholder {
+  color: var(--text-3);
+}
+
+/* -- Read-only Markdown preview (M2 renderer output) ---------------------- */
+.note-preview {
+  flex: 1 1 auto;
+  min-height: 44vh;
+  max-width: 65ch;
+  padding: var(--sp-3) 0;
+  color: var(--text-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  overflow-wrap: anywhere;
+}
+
+.note-preview:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: var(--r-sm);
+}
+
+.note-preview > * + * {
+  margin-top: var(--sp-3);
+}
+
+.note-preview h1 {
+  font-size: var(--fs-h1);
+  color: var(--text-1);
+}
+
+.note-preview h2 {
+  font-size: var(--fs-h2);
+  color: var(--text-1);
+}
+
+.note-preview h3 {
+  font-size: var(--fs-h3);
+  color: var(--text-1);
+}
+
+.note-preview ul,
+.note-preview ol {
+  padding-left: var(--sp-5);
+}
+
+.note-preview ul li {
+  list-style: disc;
+}
+
+.note-preview ol li {
+  list-style: decimal;
+}
+
+.note-preview li + li {
+  margin-top: var(--sp-1);
+}
+
+.note-preview blockquote {
+  padding-left: var(--sp-4);
+  border-left: 2px solid var(--border-strong);
+  color: var(--text-3);
+}
+
+.note-preview code {
+  padding: 1px 5px;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--text-1);
+}
+
+.note-preview hr {
+  border: none;
+  border-top: 1px solid var(--border);
+}
+
+.note-preview strong {
+  color: var(--text-1);
+  font-weight: var(--fw-semibold);
+}
+
+/* -- Footer bar ------------------------------------------------------------ */
+.note-editor__foot {
+  position: sticky;
+  /* Sit above the bottom navigation, never behind it, so the save indicator
+     stays visible while the on-screen keyboard is open. */
+  bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.note-editor__subject {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 150px;
+  max-width: 100%;
+}
+
+.note-editor__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-left: auto;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.note-editor__status {
+  min-width: 9ch;
+  text-align: right;
+}
+
+.note-editor__status.is-error {
+  color: var(--danger);
+  font-weight: var(--fw-medium);
+}
+
+@media (max-width: 419px) {
+  .note-editor__counts {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Selected card (desktop two-pane)
+   -------------------------------------------------------------------------- */
+.note-card--selected {
+  border-color: var(--border-accent);
+  background: var(--surface-2);
+}
+
+/* --------------------------------------------------------------------------
+   Desktop: list and editor side by side (spec §5.2 / §6)
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  .notes-shell {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: var(--sp-6);
+    align-items: start;
+  }
+
+  .notes-shell--editing .notes-host,
+  .notes-host {
+    display: block;
+    position: sticky;
+    top: var(--sp-5);
+    max-height: calc(100dvh - var(--appbar-h) - var(--sp-8));
+    overflow-y: auto;
+    padding-right: var(--sp-2);
+  }
+
+  .notes-editor-host:empty {
+    display: block;
+  }
+
+  .notes-host .note-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .notes-host .note-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .notes-host .note-controls {
+    flex-wrap: wrap;
+  }
+
+  .note-editor {
+    min-height: calc(100dvh - var(--appbar-h) - var(--sp-10));
+    padding-left: var(--sp-6);
+    border-left: 1px solid var(--border);
+  }
+
+  .note-editor__back {
+    display: none;
+  }
+
+  /* No bottom navigation on desktop, so the footer sits at the pane edge. */
+  .note-editor__foot {
+    bottom: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Notes inside the Subject detail dialog (M5)
+   -------------------------------------------------------------------------- */
+.subject-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.subject-notes .note-card {
+  animation: none; /* the dialog already animates in */
+}

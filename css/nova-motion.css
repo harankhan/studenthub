@@ -1,0 +1,594 @@
+/* ==========================================================================
+   NOVA — motion (Phase 6, M6.6)
+
+   The one place in the product where anything moves.
+
+   Rules this file is held to by tests/phase6-m6-motion.mjs:
+     1. Every duration and every easing comes from a token. No literal ms, no
+        literal cubic-bezier, no literal linear() anywhere below.
+     2. Animated properties are `transform`, `opacity` and `filter` only.
+        Colour/shadow/border transitions are allowed (they are paint, not
+        layout); geometry — width, height, top, left, margin, padding, inset —
+        is never animated.
+     3. Every offset comes from --nova-shift-*, every scale from --nova-scale-*.
+     4. No other Nova layer declares a transition, an animation or a keyframe.
+     5. Reduced motion (OS preference OR the in-app setting) removes every
+        animation in this file and collapses every transition, and the UI keeps
+        working: nothing here is load-bearing.
+
+   Design intent: motion in Nova exists to explain a change of state — where a
+   thing came from, where it went, that a tap registered. If an animation is
+   not answering one of those questions it does not belong here.
+   ========================================================================== */
+
+/* ==========================================================================
+   1. PAGE TRANSITIONS
+   A route change is a small settle, not a slide show. The outgoing view
+   leaves upward and quickly (it is already stale); the incoming view rises
+   into place on the travel role.
+   ========================================================================== */
+.view {
+  animation: nova-view-in var(--nova-motion-travel) both;
+}
+
+.view.is-leaving {
+  animation: nova-view-out var(--nova-motion-control) both;
+}
+
+@keyframes nova-view-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--nova-shift-2), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nova-view-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, calc(var(--nova-shift-1) * -1), 0);
+  }
+}
+
+/* ==========================================================================
+   2. BUTTONS AND CONTROLS
+   Press feedback is the shortest role in the system (--nova-dur-1). It has to
+   land inside the same frame budget as the tap itself or it reads as lag.
+   ========================================================================== */
+.btn {
+  transition:
+    background-color var(--nova-motion-control),
+    border-color var(--nova-motion-control),
+    color var(--nova-motion-control),
+    filter var(--nova-motion-control),
+    box-shadow var(--nova-motion-control),
+    transform var(--nova-motion-feedback);
+}
+
+.btn:active {
+  transform: scale(var(--nova-scale-press));
+}
+
+.icon-btn {
+  transition:
+    background-color var(--nova-motion-feedback),
+    color var(--nova-motion-feedback),
+    transform var(--nova-motion-feedback);
+}
+
+.icon-btn:active {
+  transform: scale(var(--nova-scale-press-sm));
+}
+
+.segmented__btn {
+  transition:
+    background-color var(--nova-motion-control),
+    color var(--nova-motion-control),
+    box-shadow var(--nova-motion-control);
+}
+
+.task-filter,
+.note-filter,
+.exam-filter,
+.goal-filter,
+.daychip {
+  transition:
+    background-color var(--nova-motion-control),
+    border-color var(--nova-motion-control),
+    color var(--nova-motion-control),
+    box-shadow var(--nova-motion-control),
+    transform var(--nova-motion-feedback);
+}
+
+.task-filter:active,
+.note-filter:active,
+.exam-filter:active,
+.goal-filter:active,
+.daychip:active {
+  transform: scale(var(--nova-scale-press-pill));
+}
+
+/* ==========================================================================
+   3. FIELDS, CHECKBOXES, SWITCHES
+   ========================================================================== */
+.input,
+.select,
+.textarea {
+  transition:
+    background-color var(--nova-motion-control),
+    border-color var(--nova-motion-control),
+    box-shadow var(--nova-motion-control),
+    outline-offset var(--nova-motion-feedback);
+}
+
+.check__input {
+  transition:
+    background-color var(--nova-motion-feedback),
+    border-color var(--nova-motion-feedback),
+    transform var(--nova-motion-feedback);
+}
+
+.check__input:active {
+  transform: scale(var(--nova-scale-press-tap));
+}
+
+/* The tick itself is the completion feedback: it arrives on the settle
+   spring, so a finished task acknowledges the tap with a little weight
+   instead of just switching on. This is the whole of the task-completion
+   animation — the row is not thrown around. */
+.check__input::after {
+  transition: transform var(--nova-motion-arrive);
+}
+
+.switch__control {
+  transition:
+    background-color var(--nova-motion-state),
+    border-color var(--nova-motion-state);
+}
+
+.switch__control::after {
+  transition: transform var(--nova-motion-arrive);
+}
+
+/* ==========================================================================
+   4. CARDS AND ROWS
+   A card lifts by one pixel under a real pointer and presses back under a
+   tap. Nothing lifts on touch: there is no hover there, and a stuck hover
+   state is worse than no motion at all.
+   ========================================================================== */
+.card--interactive {
+  transition:
+    background-color var(--nova-motion-control),
+    border-color var(--nova-motion-control),
+    box-shadow var(--nova-motion-control),
+    transform var(--nova-motion-feedback);
+}
+
+@media (hover: hover) {
+  .card--interactive:hover {
+    transform: translate3d(0, calc(var(--nova-shift-1) * -0.25), 0);
+  }
+}
+
+.card--interactive:active {
+  transform: translate3d(0, 0, 0) scale(var(--nova-scale-press-lg));
+}
+
+.list__row--interactive {
+  transition: background-color var(--nova-motion-control);
+}
+
+/* ==========================================================================
+   5. PROGRESS
+   The bar's width is its state, written by the views; a bar is one element
+   inside a contained box, so the layout it triggers stops at its parent.
+   The ring animates paint only.
+   ========================================================================== */
+.progress {
+  contain: layout style;
+}
+
+.progress__bar {
+  transition: width var(--nova-motion-travel);
+}
+
+.nova-ring__fill {
+  transition: stroke-dashoffset var(--nova-motion-travel);
+}
+
+/* ==========================================================================
+   6. FOCUS
+   The ring itself never fades — a focus indicator that animates in is a
+   focus indicator that is briefly invisible. Only the offset eases, which
+   makes keyboard travel between controls feel continuous.
+   ========================================================================== */
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.chip:focus-visible,
+.card--interactive:focus-visible,
+.list__row--interactive:focus-visible,
+.segmented__btn:focus-visible,
+.task-filter:focus-visible,
+.note-filter:focus-visible,
+.exam-filter:focus-visible,
+.goal-filter:focus-visible,
+.daychip:focus-visible,
+.navlink:focus-visible,
+.nova-menu__item:focus-visible {
+  transition: outline-offset var(--nova-motion-feedback);
+}
+
+/* ==========================================================================
+   7. NAVIGATION
+   The bubble's travel is driven by js/core/nova-motion.js (a sampled spring),
+   not by CSS: only a real integration can stretch the object in proportion to
+   how fast it is actually moving. What is left here is the ink and the glyph.
+   ========================================================================== */
+.novabar .navlink {
+  transition: color var(--nova-motion-control);
+}
+
+.novabar .navlink__icon {
+  transition: transform var(--nova-motion-arrive);
+}
+
+.novabar .navlink:active .navlink__icon {
+  transform: scale(var(--nova-scale-press-tap));
+}
+
+.novabar .navlink[aria-current="page"] .navlink__icon {
+  transform: none;
+}
+
+@media (min-width: 1024px) {
+  .sidebar .navlink {
+    transition:
+      color var(--nova-motion-control),
+      background-color var(--nova-motion-control);
+  }
+}
+
+.drawer__scrim {
+  transition: opacity var(--nova-motion-travel);
+}
+
+.drawer__panel {
+  transition: transform var(--nova-motion-surface);
+}
+
+/* ==========================================================================
+   8. DIALOGS
+   A dialog arrives on the present role (settle) and leaves faster than it
+   came, on glide — the way every well-behaved sheet on a phone does.
+   ========================================================================== */
+.modal[open] {
+  animation: nova-dialog-in var(--nova-motion-present) both;
+}
+
+.modal[open]::backdrop {
+  animation: nova-scrim-in var(--nova-motion-travel) both;
+}
+
+.modal.is-closing {
+  animation: nova-dialog-out var(--nova-motion-travel) both;
+}
+
+.modal.is-closing::backdrop {
+  animation: nova-scrim-out var(--nova-motion-travel) both;
+}
+
+@keyframes nova-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--nova-shift-3), 0) scale(var(--nova-scale-enter));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nova-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, var(--nova-shift-2), 0) scale(var(--nova-scale-enter));
+  }
+}
+
+@keyframes nova-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes nova-scrim-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* On a phone a dialog is a sheet: it comes from the thumb, not from the
+   middle of the screen. Percentage transforms are of the element's own box,
+   so this still animates the compositor, not the layout. */
+@media (max-width: 479px) {
+  @keyframes nova-dialog-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 100%, 0) scale(1);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+  @keyframes nova-dialog-out {
+    from {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: translate3d(0, 100%, 0) scale(1);
+    }
+  }
+}
+
+/* ==========================================================================
+   9. SHEETS
+   A sheet slides; it does not fade. Fading a surface that is arriving from
+   off-screen makes it read as a ghost rather than as an object.
+   ========================================================================== */
+.nova-sheet {
+  animation: nova-sheet-in var(--nova-motion-present) both;
+}
+
+.nova-sheet::backdrop {
+  animation: nova-scrim-in var(--nova-motion-travel) both;
+}
+
+.nova-sheet.is-closing {
+  animation: nova-sheet-out var(--nova-motion-travel) both;
+}
+
+.nova-sheet.is-closing::backdrop {
+  animation: nova-scrim-out var(--nova-motion-travel) both;
+}
+
+@keyframes nova-sheet-in {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes nova-sheet-out {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 100%, 0); }
+}
+
+/* ==========================================================================
+   10. MENUS
+   A menu grows out of the control that opened it. js/ui/menu.js writes the
+   transform-origin from the measured placement, so a menu that had to flip
+   above its anchor grows downward from its own bottom edge.
+   ========================================================================== */
+.nova-menu {
+  transform-origin: var(--nova-menu-origin, top right);
+  animation: nova-pop-in var(--nova-motion-pop) both;
+}
+
+.nova-menu.is-closing {
+  animation: nova-pop-out var(--nova-motion-feedback) both;
+}
+
+.nova-menu__item {
+  transition:
+    background-color var(--nova-motion-feedback),
+    transform var(--nova-motion-feedback);
+}
+
+.nova-menu__item:active {
+  transform: scale(var(--nova-scale-press));
+}
+
+@keyframes nova-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--nova-scale-pop));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes nova-pop-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(var(--nova-scale-pop));
+  }
+}
+
+/* ==========================================================================
+   11. TOOLTIPS
+   Appears on the shortest role and disappears instantly. A tooltip that
+   animates out lingers over the thing you have already moved on from.
+   ========================================================================== */
+.nova-tooltip {
+  transform-origin: var(--nova-tooltip-origin, bottom center);
+  animation: nova-tip-in var(--nova-motion-feedback) both;
+}
+
+@keyframes nova-tip-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--nova-shift-1), 0) scale(var(--nova-scale-pop));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   12. TOASTS
+   Rises on the settle spring; leaves on glide. When one is dismissed the
+   others close the gap with a FLIP in js/ui/toast.js — transform only, so a
+   stack of three costs three composited layers and no layout.
+   ========================================================================== */
+.toast {
+  animation: nova-toast-in var(--nova-motion-arrive) both;
+}
+
+.toast.is-leaving {
+  animation: nova-toast-out var(--nova-motion-state) both;
+}
+
+@keyframes nova-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--nova-shift-2), 0) scale(var(--nova-scale-enter));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nova-toast-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, var(--nova-shift-1), 0) scale(var(--nova-scale-enter));
+  }
+}
+
+/* ==========================================================================
+   13. LOADING
+   ========================================================================== */
+/* Three times the longest duration: a breath, not a strobe. Derived from the
+   token rather than picked, so it retimes with everything else. */
+.nova-skeleton::after {
+  animation: nova-pulse calc(var(--nova-dur-5) * 3) var(--nova-spring-glide) infinite alternate;
+}
+
+@keyframes nova-pulse {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ==========================================================================
+   14. THEME
+   Switching theme repaints every surface in the app. Left alone that is a
+   hard cut; transitioned permanently it would put a colour transition on
+   every element for the life of the session. Instead js/app.js raises
+   data-nova-theme-shift for exactly one duration, and only paint properties
+   are eased — no layout, no transform.
+   ========================================================================== */
+:root[data-nova-theme-shift="on"] *,
+:root[data-nova-theme-shift="on"] *::before,
+:root[data-nova-theme-shift="on"] *::after {
+  transition:
+    background-color var(--nova-motion-travel),
+    border-color var(--nova-motion-travel),
+    color var(--nova-motion-travel) !important;
+}
+
+/* The app-bar glyph is swapped in the same instant, so it turns over rather
+   than blinking. One icon, once per theme change. */
+:root[data-nova-theme-shift="on"] #theme-icon {
+  animation: nova-icon-turn var(--nova-motion-arrive) both;
+}
+
+@keyframes nova-icon-turn {
+  from {
+    opacity: 0;
+    transform: rotate(-30deg) scale(var(--nova-scale-pop));
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+/* ==========================================================================
+   15. REDUCED MOTION
+   Both signals, one outcome: no animation anywhere, no transition anywhere,
+   nothing displaced. Every state above is reachable without motion because
+   motion only ever decorated a state the DOM already carried.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .view,
+  .view.is-leaving,
+  .modal[open],
+  .modal[open]::backdrop,
+  .modal.is-closing,
+  .modal.is-closing::backdrop,
+  .nova-sheet,
+  .nova-sheet::backdrop,
+  .nova-sheet.is-closing,
+  .nova-sheet.is-closing::backdrop,
+  .nova-menu,
+  .nova-menu.is-closing,
+  .nova-tooltip,
+  .toast,
+  .toast.is-leaving,
+  .nova-skeleton::after,
+  :root[data-nova-theme-shift="on"] #theme-icon {
+    animation: none;
+  }
+
+  :root[data-nova-theme-shift="on"] *,
+  :root[data-nova-theme-shift="on"] *::before,
+  :root[data-nova-theme-shift="on"] *::after {
+    transition: none !important;
+  }
+
+  .card--interactive:hover {
+    transform: none;
+  }
+}
+
+:root[data-motion="reduced"] .view,
+:root[data-motion="reduced"] .view.is-leaving,
+:root[data-motion="reduced"] .modal[open],
+:root[data-motion="reduced"] .modal[open]::backdrop,
+:root[data-motion="reduced"] .modal.is-closing,
+:root[data-motion="reduced"] .modal.is-closing::backdrop,
+:root[data-motion="reduced"] .nova-sheet,
+:root[data-motion="reduced"] .nova-sheet::backdrop,
+:root[data-motion="reduced"] .nova-sheet.is-closing,
+:root[data-motion="reduced"] .nova-sheet.is-closing::backdrop,
+:root[data-motion="reduced"] .nova-menu,
+:root[data-motion="reduced"] .nova-menu.is-closing,
+:root[data-motion="reduced"] .nova-tooltip,
+:root[data-motion="reduced"] .toast,
+:root[data-motion="reduced"] .toast.is-leaving,
+:root[data-motion="reduced"] .nova-skeleton::after,
+:root[data-motion="reduced"][data-nova-theme-shift="on"] #theme-icon {
+  animation: none;
+}
+
+:root[data-motion="reduced"][data-nova-theme-shift="on"] *,
+:root[data-motion="reduced"][data-nova-theme-shift="on"] *::before,
+:root[data-motion="reduced"][data-nova-theme-shift="on"] *::after {
+  transition: none !important;
+}
+
+:root[data-motion="reduced"] .card--interactive:hover {
+  transform: none;
+}

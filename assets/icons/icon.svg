@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="StudentHub">
+  <rect width="512" height="512" rx="112" fill="#0b0c0e"/>
+  <rect x="0.5" y="0.5" width="511" height="511" rx="111.5" fill="none" stroke="#23272c"/>
+  <path d="M256 118 96 190l160 72 160-72z" fill="#6b87ff"/>
+  <path d="M144 216v88c0 34 50 62 112 62s112-28 112-62v-88" fill="none" stroke="#f3f5f7" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M416 190v112" fill="none" stroke="#6b87ff" stroke-width="22" stroke-linecap="round"/>
+</svg>

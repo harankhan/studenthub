@@ -1,0 +1,490 @@
+/* ==========================================================================
+   StudentHub — Goals module styles (Phase 5, M6)
+   Additive only: no Phase 1–5 selector is redefined here.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Toolbar
+   -------------------------------------------------------------------------- */
+.goal-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+
+.goal-filters {
+  display: flex;
+  gap: var(--sp-2);
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: var(--sp-1);
+  margin-inline: calc(var(--sp-4) * -1);
+  padding-inline: var(--sp-4);
+}
+
+.goal-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.goal-filter {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  transition: background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+
+.goal-filter:hover {
+  border-color: var(--border-strong);
+  color: var(--text-1);
+}
+
+.goal-filter:active {
+  transform: scale(0.98);
+}
+
+.goal-filter[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--border-accent);
+  color: var(--text-1);
+}
+
+.goal-filter__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+  color: var(--text-3);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-filter[aria-pressed="true"] .goal-filter__count {
+  background: var(--c-accent);
+  color: var(--text-on-accent);
+}
+
+.goal-controls {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.goal-controls .select {
+  width: auto;
+  min-width: 132px;
+  flex: 0 1 auto;
+}
+
+.goal-controls__label {
+  display: none;
+  flex: none;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+@media (min-width: 480px) {
+  .goal-controls__label {
+    display: inline;
+  }
+}
+
+@media (min-width: 768px) {
+  .goal-toolbar {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .goal-filters {
+    margin-inline: 0;
+    padding-inline: 0;
+    flex: 1 1 auto;
+  }
+
+  .goal-controls {
+    flex: 0 0 auto;
+  }
+}
+
+/* Tablet reading measure (Phase 3/4/5 precedent). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .goals-host {
+    max-width: 760px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Groups & list
+   -------------------------------------------------------------------------- */
+.goal-group + .goal-group {
+  margin-top: var(--sp-6);
+}
+
+.goal-group__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.goal-group__count {
+  font-size: var(--fs-2xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+@media (min-width: 1280px) {
+  .goal-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Goal card
+   -------------------------------------------------------------------------- */
+.goal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  padding-left: calc(var(--sp-4) + 3px);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-1);
+  overflow: hidden;
+  animation: card-in var(--dur-2) var(--ease-out) both;
+  transition: border-color var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+
+.goal-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--subject-color, var(--border-strong));
+}
+
+.goal-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  box-shadow: var(--sh-2);
+}
+
+.goal-card--completed {
+  opacity: 0.86;
+}
+
+.goal-card--archived {
+  opacity: 0.62;
+}
+
+.goal-card--overdue::before {
+  background: var(--danger);
+}
+
+.goal-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.goal-card__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-tight);
+  line-height: var(--lh-snug);
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+button.goal-card__title {
+  cursor: pointer;
+}
+
+button.goal-card__title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+button.goal-card__title:focus-visible {
+  outline: none;
+}
+
+.goal-card:has(button.goal-card__title:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.goal-card--completed .goal-card__title {
+  color: var(--text-2);
+}
+
+.goal-card__actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: var(--sp-1);
+  flex: none;
+  margin-left: auto;
+}
+
+.goal-card__actions .icon-btn {
+  width: 36px;
+  height: 36px;
+}
+
+.goal-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.goal-card__meta .chip {
+  flex: none;
+}
+
+.goal-card__subject {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  max-width: 18ch;
+}
+
+.goal-card__deadline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.goal-card__deadline svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.goal-card__desc {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Progress bar
+   -------------------------------------------------------------------------- */
+.goal-card__progress {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.goal-bar {
+  position: relative;
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.goal-bar__fill {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: var(--c-accent);
+  transition: width var(--dur-2) var(--ease-out);
+}
+
+.goal-bar__fill--over {
+  background: linear-gradient(90deg, var(--c-accent) 0%, var(--ok) 100%);
+}
+
+.goal-card--completed .goal-bar__fill {
+  background: var(--ok);
+}
+
+.goal-card--overdue .goal-bar__fill {
+  background: var(--danger);
+}
+
+.goal-card--archived .goal-bar__fill {
+  background: var(--text-3);
+}
+
+.goal-card__figures {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  font-size: var(--fs-xs);
+}
+
+.goal-card__percent {
+  font-weight: var(--fw-semibold);
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-card__amount {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* --------------------------------------------------------------------------
+   "Target reached" offer — an invitation, never an action
+   -------------------------------------------------------------------------- */
+.goal-offer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent);
+  border-radius: var(--r-md);
+  background: var(--ok-soft);
+}
+
+.goal-offer__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-1);
+}
+
+/* --------------------------------------------------------------------------
+   Quick progress
+   -------------------------------------------------------------------------- */
+.goal-quick {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.goal-quick__btn {
+  min-width: 56px;
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-quick__set {
+  margin-left: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Chips
+   -------------------------------------------------------------------------- */
+.goal-chip--overdue {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  color: var(--danger);
+}
+
+.goal-chip--archived {
+  background: var(--surface-3);
+  border-color: var(--border);
+  color: var(--text-3);
+}
+
+/* --------------------------------------------------------------------------
+   Compact variant for the Subject detail dialog
+   -------------------------------------------------------------------------- */
+.goal-card--compact {
+  padding: var(--sp-3);
+  gap: var(--sp-2);
+  box-shadow: none;
+}
+
+.goal-card--compact .goal-card__title {
+  font-size: var(--fs-sm);
+}
+
+.goal-card--compact .goal-bar {
+  height: 6px;
+}
+
+.subject-goals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.subject-goals .goal-card {
+  animation: none; /* the dialog already animates in */
+}
+
+/* --------------------------------------------------------------------------
+   Motion preference
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .goal-card {
+    animation: none;
+  }
+
+  .goal-bar__fill {
+    transition: none;
+  }
+}
+
+:root[data-motion="reduced"] .goal-card {
+  animation: none;
+}
+
+:root[data-motion="reduced"] .goal-bar__fill {
+  transition: none;
+}

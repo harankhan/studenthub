@@ -1,0 +1,248 @@
+/* ==========================================================================
+   NOVA — navigation (Phase 6, M6.3)
+
+   A floating Liquid Glass bar with one travelling selection bubble, plus the
+   matching glass states for the sidebar and the drawer.
+
+   This file re-skins the existing navigation; it introduces no second glass
+   system (the panes wear the M6.2 tiers) and it renames nothing: .bottomnav,
+   .navlink, .navlink__icon, .navlink__label, [data-nav] and aria-current all
+   keep their meaning, so every existing contract and test still holds.
+   ========================================================================== */
+
+:root {
+  /* The deck is the visible bar; the fixed container around it stays the same
+     height as before so --bottomnav-h keeps reserving the right space. */
+  --novabar-deck-h: 58px;
+  --novabar-inset: var(--sp-3);
+  --novabar-bubble-inset: 5px;
+}
+
+/* --------------------------------------------------------------------------
+   The fixed container becomes a transparent frame: all the material moves to
+   the deck inside it, so the bar can float clear of the screen edges.
+   Only the deck receives pointer events — the gap beside it stays tappable
+   by whatever is underneath.
+   -------------------------------------------------------------------------- */
+.bottomnav.novabar {
+  display: block;
+  height: auto;
+  padding: 0 var(--novabar-inset) calc(var(--novabar-inset) + env(safe-area-inset-bottom));
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-top: 0;
+  pointer-events: none;
+}
+
+/* DEFECT FIX (M6.3): `.bottomnav.novabar { display: block }` overrode the
+   Phase 1 rule that hides the bar at >= 1024px, so the floating bar survived
+   into the sidebar layout. The desktop hide is restored here, at the same
+   breakpoint, with the higher specificity this file needs. */
+@media (min-width: 1024px) {
+  .bottomnav.novabar {
+    display: none;
+  }
+}
+
+.novabar__deck {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: stretch;
+  height: var(--novabar-deck-h);
+  margin-inline: auto;
+  max-width: 520px;
+  overflow: hidden;            /* keeps the bubble inside the pill */
+  pointer-events: auto;
+  /* Inherited ink must be Nova ink: the legacy --text-1 is very slightly
+     chromatic, and nothing inside the bar may carry a hue. */
+  color: var(--nova-ink-2);
+  /* radius comes from the material tier (pill-adjacent xl); depth from elev-1 */
+  border-radius: var(--nova-radius-xl);
+}
+
+/* --------------------------------------------------------------------------
+   The bubble: one glass object, sized to a destination slot, moved by
+   js/ui/nav.js with the M6.3 motion primitive. It never receives input and is
+   never announced — selection is already carried by aria-current.
+   -------------------------------------------------------------------------- */
+.novabar__bubble {
+  position: absolute;
+  top: var(--novabar-bubble-inset);
+  left: 0;
+  z-index: 0;
+  width: var(--novabar-bubble-w, 64px);
+  height: calc(var(--novabar-deck-h) - (var(--novabar-bubble-inset) * 2));
+  transform: translate3d(0, 0, 0);
+  transform-origin: center center;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.novabar__bubble[data-visible="true"] {
+  opacity: 1;
+}
+
+/* The one refracting element in the product. Opt-in at runtime: js/core/nova.js
+   raises the flag only when the engine parses an SVG filter inside
+   backdrop-filter, the defs are present, memory is sufficient and motion is not
+   reduced. Everything else falls back to the plain T4 glass, which still looks
+   intentional. */
+:root[data-nova-refraction="on"] .novabar__bubble {
+  backdrop-filter: saturate(var(--nova-glass-sat)) blur(var(--nova-glass-blur-sm)) url("#nova-refraction");
+  -webkit-backdrop-filter: saturate(var(--nova-glass-sat)) blur(var(--nova-glass-blur-sm)) url("#nova-refraction");
+}
+
+/* --------------------------------------------------------------------------
+   Destinations. Selection is expressed by the glass behind the icon, never by
+   colouring the icon — Nova has no accent hue to reach for.
+   -------------------------------------------------------------------------- */
+.novabar .navlink {
+  position: relative;
+  z-index: 1;
+  gap: 2px;
+  padding: var(--sp-2) var(--sp-1);
+  color: var(--nova-ink-2);
+  background: none;
+}
+
+.novabar .navlink:hover {
+  color: var(--nova-ink-1);
+}
+
+.novabar .navlink:active {
+  background: none;
+}
+
+.novabar .navlink__icon {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.6;
+}
+
+/* Active: ink only. No accent colour, no glow, no second indicator. */
+.novabar .navlink[aria-current="page"] {
+  color: var(--nova-ink-0);
+}
+
+.novabar .navlink[aria-current="page"] .navlink__icon {
+  color: inherit;
+}
+
+/* The Phase 1 accent bar is retired here — the bubble is the indicator. */
+.novabar .navlink[aria-current="page"]::before {
+  content: none;
+}
+
+.novabar .navlink:focus-visible {
+  outline: var(--nova-focus-ring-width) solid var(--nova-focus-ring);
+  outline-offset: calc(var(--nova-focus-ring-offset) * -1);
+  border-radius: var(--nova-radius-lg);
+}
+
+/* --------------------------------------------------------------------------
+   DEFECT FIX (M6.4): Phase 1 paints the selected destination's icon with the
+   accent (`.navlink[aria-current="page"] .navlink__icon { color: var(--c-accent) }`).
+   That rule still reached the drawer at every width, and the sidebar below
+   1024px. Nova has no accent: an icon never carries selection by colour.
+   -------------------------------------------------------------------------- */
+.navlink[aria-current="page"] .navlink__icon,
+.navlink--drawer[aria-current="page"] .navlink__icon {
+  color: inherit;
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar (>= 1024px): the same language, without travel. A selected row wears
+   a still pane of glass rather than a coloured block.
+   -------------------------------------------------------------------------- */
+.sidebar .navlink {
+  color: var(--nova-ink-2);
+}
+
+.sidebar .navlink[aria-current="page"] {
+  color: var(--nova-ink-0);
+}
+
+@media (min-width: 1024px) {
+  .sidebar .navlink {
+    color: var(--nova-ink-2);
+    border-radius: var(--nova-radius-md);
+  }
+
+  .sidebar .navlink:hover {
+    color: var(--nova-ink-1);
+    background-color: var(--nova-tint-soft);
+  }
+
+  .sidebar .navlink[aria-current="page"] {
+    color: var(--nova-ink-0);
+    background-color: var(--nova-tint-base);
+    border: 1px solid var(--nova-glass-border);
+    box-shadow:
+      inset 0 1px 0 0 var(--nova-glass-highlight-top),
+      inset 0 -1px 0 0 var(--nova-glass-highlight-edge),
+      var(--nova-elev-1);
+    /* keep the row on the same grid despite gaining a border */
+    padding-block: calc(var(--sp-2) - 1px);
+  }
+
+  .sidebar .navlink[aria-current="page"]::before {
+    content: none;
+  }
+
+  .sidebar .navlink[aria-current="page"] .navlink__icon {
+    color: inherit;
+  }
+
+  .sidebar .navlink:focus-visible {
+    outline: var(--nova-focus-ring-width) solid var(--nova-focus-ring);
+    outline-offset: var(--nova-focus-ring-offset);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Drawer: an overlay pane (T1) over a Nova scrim.
+   -------------------------------------------------------------------------- */
+.drawer__scrim {
+  background: var(--nova-scrim);
+}
+
+.drawer__panel.nova-glass {
+  border-radius: 0 var(--nova-radius-xl) var(--nova-radius-xl) 0;
+}
+
+.drawer .navlink--drawer {
+  color: var(--nova-ink-2);
+  border-radius: var(--nova-radius-md);
+}
+
+.drawer .navlink--drawer:hover {
+  color: var(--nova-ink-1);
+  background-color: var(--nova-tint-soft);
+}
+
+.drawer .navlink--drawer {
+  color: var(--nova-ink-2);
+}
+
+.drawer .navlink--drawer[aria-current="page"] {
+  color: var(--nova-ink-0);
+  background-color: var(--nova-tint-base);
+  box-shadow: inset 0 1px 0 0 var(--nova-glass-highlight-top);
+}
+
+.drawer .navlink--drawer:focus-visible {
+  outline: var(--nova-focus-ring-width) solid var(--nova-focus-ring);
+  outline-offset: var(--nova-focus-ring-offset);
+}
+
+/* --------------------------------------------------------------------------
+   Motion lives in css/nova-motion.css (M6.6): the ink transition, the glyph
+   press and the whole reduced-motion contract for this bar moved there, so
+   timing is declared once for the entire product. The bubble's travel is
+   driven by js/core/nova-motion.js, which places it instantly when motion is
+   reduced — the selection is never lost, it just stops moving.
+   -------------------------------------------------------------------------- */

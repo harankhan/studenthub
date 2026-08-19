@@ -1,0 +1,393 @@
+/* ==========================================================================
+   StudentHub — Tasks module styles (Phase 3)
+   Additive only: no Phase 1/2 selector is redefined here.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Toolbar: filters, search, sort
+   -------------------------------------------------------------------------- */
+.task-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+
+.task-filters {
+  display: flex;
+  gap: var(--sp-2);
+  /* Flex children default to min-width:auto, which would make this scroll
+     strip as wide as its content and overflow the page. */
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: var(--sp-1);
+  margin-inline: calc(var(--sp-4) * -1);
+  padding-inline: var(--sp-4);
+}
+
+.task-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.task-filter {
+  /* Contains the .sr-only count span: without a positioned ancestor it would
+     escape this scroll strip and inflate the page's scrollWidth. */
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  transition: background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+
+.task-filter:hover {
+  border-color: var(--border-strong);
+  color: var(--text-1);
+}
+
+.task-filter:active {
+  transform: scale(0.98);
+}
+
+.task-filter[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--border-accent);
+  color: var(--text-1);
+}
+
+.task-filter__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+  color: var(--text-3);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.task-filter[aria-pressed="true"] .task-filter__count {
+  background: var(--c-accent);
+  color: var(--text-on-accent);
+}
+
+.task-search {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.task-search svg {
+  position: absolute;
+  left: var(--sp-3);
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  transform: translateY(-50%);
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+.task-search .input {
+  padding-left: calc(var(--sp-4) + 20px);
+}
+
+.task-controls {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+  min-width: 0;
+}
+
+.task-controls .select {
+  width: auto;
+  min-width: 128px;
+  flex: 0 0 auto;
+}
+
+/* "Sort" caption only where there is room for it */
+.task-controls__label {
+  display: none;
+  flex: none;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+@media (min-width: 480px) {
+  .task-controls__label {
+    display: inline;
+  }
+
+  .task-controls .select {
+    min-width: 150px;
+  }
+}
+
+@media (min-width: 768px) {
+  .task-toolbar {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .task-filters {
+    margin-inline: 0;
+    padding-inline: 0;
+    flex: 1 1 auto;
+  }
+
+  .task-controls {
+    flex: 0 0 auto;
+  }
+}
+
+/* Tablet: keep the list at a comfortable reading measure rather than
+   stretching rows the full width of the page (spec §6). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .tasks-host {
+    max-width: 760px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Grouped list
+   -------------------------------------------------------------------------- */
+.task-group + .task-group {
+  margin-top: var(--sp-6);
+}
+
+.task-group__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.task-group__count {
+  font-size: var(--fs-2xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/* --------------------------------------------------------------------------
+   Task row
+   -------------------------------------------------------------------------- */
+.task-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-1);
+  overflow: hidden;
+  animation: card-in var(--dur-2) var(--ease-out) both;
+  transition: border-color var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out);
+}
+
+.task-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--subject-color, var(--border-strong));
+}
+
+.task-row:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.task-row--overdue::before {
+  background: var(--danger);
+}
+
+.task-row--done {
+  opacity: 0.62;
+}
+
+.task-row--done .task-row__title {
+  text-decoration: line-through;
+  color: var(--text-3);
+}
+
+.task-row__checkwrap {
+  display: grid;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  margin: calc(var(--sp-1) * -1) 0 0 calc(var(--sp-2) * -1);
+  cursor: pointer;
+}
+
+.task-row__check {
+  cursor: pointer;
+}
+
+.task-row__body {
+  min-width: 0;
+  padding-top: 9px;
+}
+
+.task-row__title {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+button.task-row__title {
+  cursor: pointer;
+}
+
+button.task-row__title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+button.task-row__title:focus-visible {
+  outline: none;
+}
+
+.task-row:has(button.task-row__title:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.task-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  margin-top: 3px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.task-row__subject {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  max-width: 16ch;
+}
+
+.task-row__due--overdue {
+  color: var(--danger);
+}
+
+.task-row__priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--warn);
+}
+
+.task-row__priority svg {
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.task-row__notes {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.task-row__actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: var(--sp-1);
+  padding-top: 2px;
+}
+
+.task-row__actions .icon-btn {
+  width: 36px;
+  height: 36px;
+}
+
+/* Compact variant: dashboard + subject detail */
+.task-row--compact {
+  padding: var(--sp-2) var(--sp-3);
+  box-shadow: none;
+}
+
+.task-row--compact .task-row__body {
+  padding-top: 8px;
+}
+
+.task-row--compact .task-row__title {
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 360px) {
+  .task-row__actions {
+    grid-column: 2 / -1;
+    justify-content: flex-end;
+    padding-top: var(--sp-1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Dashboard tasks block
+   -------------------------------------------------------------------------- */
+.tasks-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.tasks-panel__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  margin-top: var(--sp-2);
+}

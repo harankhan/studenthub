@@ -1,0 +1,377 @@
+/* ==========================================================================
+   StudentHub — Attendance module styles (Phase 5, M4)
+   Additive only: no Phase 1–4 or exams selector is redefined here.
+   ========================================================================== */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .attendance-host {
+    max-width: 760px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Date bar
+   -------------------------------------------------------------------------- */
+.att-date {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  padding: var(--sp-3);
+  margin-bottom: var(--sp-4);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.att-date__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+}
+
+.att-date__day {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--text-1);
+}
+
+.att-date__meta {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.att-date__input {
+  flex: 1 1 140px;
+  min-width: 132px;
+  min-height: 40px;
+}
+
+/* --------------------------------------------------------------------------
+   Today rows
+   -------------------------------------------------------------------------- */
+.att-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.att-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-1);
+  overflow: hidden;
+  animation: card-in var(--dur-2) var(--ease-out) both;
+}
+
+.att-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--subject-color, var(--border-strong));
+}
+
+.att-row--present {
+  border-color: color-mix(in srgb, var(--ok) 40%, var(--border));
+}
+
+.att-row--absent {
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+}
+
+.att-row--excused,
+.att-row--cancelled {
+  opacity: 0.75;
+}
+
+.att-row__time {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+  line-height: 1.35;
+}
+
+.att-row__time span {
+  display: block;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.att-row__body {
+  min-width: 0;
+}
+
+.att-row__subject {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.att-row__meta,
+.att-row__state {
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.att-row__state {
+  color: var(--text-2);
+}
+
+/* --------------------------------------------------------------------------
+   Status control
+   -------------------------------------------------------------------------- */
+.att-marker {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: nowrap;
+}
+
+.att-status {
+  /* Share the row evenly so the "More" control never wraps to its own line. */
+  flex: 1 1 0;
+  min-height: var(--tap-min);
+  min-width: 0;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  transition: background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+
+.att-status:hover {
+  border-color: var(--border-strong);
+  color: var(--text-1);
+}
+
+.att-status:active {
+  transform: scale(0.98);
+}
+
+.att-status[data-status="present"][aria-pressed="true"] {
+  background: var(--ok-soft);
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+  color: var(--ok);
+}
+
+.att-status[data-status="absent"][aria-pressed="true"] {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  color: var(--danger);
+}
+
+.att-status[data-status="cancelled"][aria-pressed="true"] {
+  background: var(--surface-3);
+  border-color: var(--border-strong);
+  color: var(--text-1);
+}
+
+.att-status__more {
+  flex: 0 0 auto;
+  width: var(--tap-min);
+  height: var(--tap-min);
+}
+
+@media (min-width: 640px) {
+  .att-row {
+    grid-template-columns: 58px minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .att-marker {
+    grid-column: auto;
+    flex-wrap: nowrap;
+  }
+
+  .att-status {
+    flex: 0 0 auto;
+  }
+}
+
+.att-actions {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  margin-top: var(--sp-3);
+}
+
+/* --------------------------------------------------------------------------
+   Summary
+   -------------------------------------------------------------------------- */
+.att-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+
+.att-summary__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.att-summary__value {
+  font-size: clamp(2rem, 1.6rem + 2vw, 2.75rem);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-tight);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+  line-height: 1;
+}
+
+.att-summary__counts {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.att-summary__guidance {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+/* --------------------------------------------------------------------------
+   Per-subject breakdown
+   -------------------------------------------------------------------------- */
+.att-subjects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+
+@media (min-width: 768px) {
+  .att-subjects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.att-subject {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  padding-left: calc(var(--sp-4) + 3px);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.att-subject::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--subject-color, var(--border-strong));
+}
+
+.att-subject__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.att-subject__name {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--text-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.att-subject__value {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+  flex: none;
+}
+
+.att-subject__meta {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.att-subject__guidance {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+/* --------------------------------------------------------------------------
+   History
+   -------------------------------------------------------------------------- */
+.att-history__controls {
+  display: flex;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+
+.att-history__controls .select {
+  width: auto;
+  min-width: 148px;
+  flex: 1 1 auto;
+  max-width: 100%;
+}
+
+.att-history__day + .att-history__day {
+  margin-top: var(--sp-4);
+}
+
+.att-history__date {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  margin-bottom: var(--sp-2);
+}
+
+.att-history .list {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.att-history__row {
+  gap: var(--sp-3);
+}
+
+.att-chip--present {
+  background: var(--ok-soft);
+  border-color: color-mix(in srgb, var(--ok) 35%, transparent);
+  color: var(--ok);
+}
+
+.att-chip--absent {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  color: var(--danger);
+}
+
+.att-chip--excused,
+.att-chip--cancelled {
+  color: var(--text-3);
+}

@@ -1,0 +1,188 @@
+/* ==========================================================================
+   StudentHub — Design tokens
+   Single source of truth for colour, type, space, radius, shadow, motion.
+   Dark-first: the :root scale IS the dark theme. Light theme overrides below.
+   ========================================================================== */
+
+:root {
+  /* ---- Base palette (graphite / near-black) ---------------------------- */
+  --c-black: #07080a;
+  --c-graphite-950: #0b0c0e;
+  --c-graphite-900: #111214;
+  --c-graphite-850: #16181b;
+  --c-graphite-800: #1b1e22;
+  --c-graphite-700: #23272c;
+  --c-graphite-600: #2f343a;
+
+  --c-white: #ffffff;
+  --c-offwhite: #f3f5f7;
+
+  /* ---- Accent (ONE restrained accent, plus derived tones) -------------- */
+  --c-accent: #6b87ff;
+  --c-accent-strong: #8aa0ff;
+  --c-accent-dim: #4d68d8;
+
+  /* ---- Semantic surfaces ----------------------------------------------- */
+  --bg: var(--c-graphite-950);
+  --bg-elevated: var(--c-graphite-900);
+  --surface-1: var(--c-graphite-900);
+  --surface-2: var(--c-graphite-850);
+  --surface-3: var(--c-graphite-800);
+  --surface-hover: rgba(255, 255, 255, 0.04);
+  --surface-active: rgba(255, 255, 255, 0.07);
+  --scrim: rgba(4, 5, 7, 0.66);
+
+  /* ---- Semantic text ---------------------------------------------------- */
+  --text-1: var(--c-offwhite);   /* headings / primary        ~16:1 on --bg  */
+  --text-2: #aab1bd;             /* body secondary            ~7.4:1        */
+  --text-3: #79808c;             /* muted / meta              ~4.6:1        */
+  --text-on-accent: #0a0b0d;
+
+  /* ---- Lines & rings ----------------------------------------------------- */
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-accent: rgba(107, 135, 255, 0.45);
+  --link: var(--c-accent-strong);
+  --ring: var(--c-accent);
+  --ring-offset: var(--bg);
+
+  /* ---- Status (used sparingly; no decorative colour) --------------------- */
+  --ok: #4ec98a;
+  --warn: #e5b567;
+  --danger: #ef6f6f;
+  --ok-soft: rgba(78, 201, 138, 0.12);
+  --warn-soft: rgba(229, 181, 103, 0.12);
+  --danger-soft: rgba(239, 111, 111, 0.12);
+  --accent-soft: rgba(107, 135, 255, 0.12);
+
+  /* ---- Typography --------------------------------------------------------- */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", "Noto Sans", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo,
+    Consolas, monospace;
+
+  /* Fluid, mobile-first type scale (min 360px → max 1280px) */
+  --fs-display: clamp(1.75rem, 1.35rem + 1.8vw, 2.5rem);
+  --fs-h1: clamp(1.5rem, 1.25rem + 1.1vw, 2rem);
+  --fs-h2: clamp(1.175rem, 1.06rem + 0.5vw, 1.4rem);
+  --fs-h3: 1.0625rem;
+  --fs-body: 0.9375rem;   /* 15px — comfortable on Android */
+  --fs-sm: 0.875rem;
+  --fs-xs: 0.8125rem;
+  --fs-2xs: 0.6875rem;
+
+  --lh-tight: 1.15;
+  --lh-snug: 1.35;
+  --lh-body: 1.6;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  --ls-tight: -0.02em;
+  --ls-normal: -0.005em;
+  --ls-caps: 0.09em;
+
+  /* ---- Space scale (4pt base) --------------------------------------------- */
+  --sp-0: 0;
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.25rem;
+  --sp-6: 1.5rem;
+  --sp-7: 2rem;
+  --sp-8: 2.5rem;
+  --sp-9: 3rem;
+  --sp-10: 4rem;
+
+  /* ---- Radii ---------------------------------------------------------------- */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-full: 999px;
+
+  /* ---- Elevation (soft, low-contrast shadows) --------------------------------- */
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sh-2: 0 2px 8px rgba(0, 0, 0, 0.34);
+  --sh-3: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+  --sh-4: 0 24px 64px -16px rgba(0, 0, 0, 0.7);
+
+  /* ---- Motion ------------------------------------------------------------------ */
+  --dur-1: 110ms;   /* tap / hover feedback  */
+  --dur-2: 180ms;   /* control state changes */
+  --dur-3: 240ms;   /* page + modal          */
+  --ease-out: cubic-bezier(0.22, 0.68, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.5, 0, 0.2, 1);
+
+  /* ---- Layout metrics ------------------------------------------------------------ */
+  --appbar-h: 56px;
+  --bottomnav-h: 60px;
+  --sidebar-w: 248px;
+  --content-max: 1120px;
+  --tap-min: 44px; /* minimum touch target */
+
+  /* ---- Layers --------------------------------------------------------------------- */
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-nav: 40;
+  --z-sheet: 60;
+  --z-modal: 70;
+  --z-toast: 80;
+
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   Light theme — same tokens, re-pointed. Applied via [data-theme="light"]
+   on <html> by js/state.js (theme preference: system | dark | light).
+   ========================================================================== */
+:root[data-theme="light"] {
+  --bg: #f7f8fa;
+  --bg-elevated: #ffffff;
+  --surface-1: #ffffff;
+  --surface-2: #f2f4f7;
+  --surface-3: #e9ecf1;
+  --surface-hover: rgba(10, 12, 16, 0.04);
+  --surface-active: rgba(10, 12, 16, 0.07);
+  --scrim: rgba(16, 19, 24, 0.44);
+
+  --text-1: #14161a;
+  --text-2: #4b525d;
+  --text-3: #6d7480;
+  --text-on-accent: #ffffff;
+
+  --c-accent: #3f5bd9;
+  --c-accent-strong: #3350cf;
+  --c-accent-dim: #6d84e8;
+
+  --border: rgba(12, 15, 20, 0.1);
+  --border-strong: rgba(12, 15, 20, 0.18);
+  --border-accent: rgba(63, 91, 217, 0.4);
+  --link: var(--c-accent);
+  --ring-offset: var(--bg);
+
+  --ok: #14855a;
+  --warn: #9a6b12;
+  --danger: #c33b3b;
+  --accent-soft: rgba(63, 91, 217, 0.1);
+
+  --sh-1: 0 1px 2px rgba(16, 19, 24, 0.08);
+  --sh-2: 0 2px 8px rgba(16, 19, 24, 0.08);
+  --sh-3: 0 12px 32px -8px rgba(16, 19, 24, 0.16);
+  --sh-4: 0 24px 64px -16px rgba(16, 19, 24, 0.22);
+
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   Breakpoints (documented here, used throughout the stylesheets)
+   ---------------------------------------------------------------------------
+   xs  : 0     – 479px   base, single column, bottom navigation
+   sm  : 480px – 767px   wider gutters, 2-col stat grids
+   md  : 768px – 1023px  tablet, 2-col content grids, bottom nav retained
+   lg  : 1024px+         sidebar navigation replaces bottom nav
+   xl  : 1280px+         max content width, roomier spacing
+   ========================================================================== */

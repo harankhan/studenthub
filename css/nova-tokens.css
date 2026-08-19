@@ -1,0 +1,421 @@
+/* ==========================================================================
+   NOVA — token layer (Phase 6, M6.1)
+
+   The complete Nova visual language expressed as data. This file defines
+   values only: it contains no component selectors, changes no existing
+   component, and removes nothing from css/tokens.css. Milestones M6.2+ build
+   the material, navigation, icons, components and motion on top of it.
+
+   Rules this file is held to by tests/phase6-m1-tokens.mjs:
+     1. Every --nova-* token is defined for dark AND light (parity).
+     2. Neutral tokens are achromatic: |R-G| <= 2 and |G-B| <= 2. The only
+        chromatic tokens are --nova-status-{ok,warn,danger}.
+     3. No Nova token references the legacy accent (--c-accent*).
+     4. Reduced motion is honoured through the tokens themselves.
+     5. Only :root selectors appear here.
+
+   Design intent: the material must read as glass because of translucency,
+   blur, depth and light — not because of colour. Anything that would make
+   the interface glow, tint or sparkle is deliberately absent.
+   ========================================================================== */
+
+:root {
+  /* ---- Ink ramp (dark mode is primary) ------------------------------------
+     Four steps only. More than four invites inconsistency; fewer cannot
+     express heading / body / meta / disabled. */
+  --nova-ink-0: #f5f5f5;  /* headings, primary text        ~18.4:1 on ink bg */
+  --nova-ink-1: #c9c9c9;  /* body                          ~11.2:1           */
+  --nova-ink-2: #9a9a9a;  /* meta, secondary               ~6.3:1            */
+  --nova-ink-3: #6e6e6e;  /* disabled, hairline labels     ~3.2:1 (non-text) */
+
+  /* ---- Opaque substrate ramp ----------------------------------------------
+     What sits *behind* the glass. Never pure #000: a near-black keeps
+     shadows and highlights readable and avoids OLED smearing on scroll. */
+  --nova-surface-0: #0b0b0b;  /* app background        */
+  --nova-surface-1: #131313;  /* raised surface        */
+  --nova-surface-2: #191919;  /* raised + interactive  */
+  --nova-surface-3: #202020;  /* inset / track         */
+
+  /* ---- Translucent fills — the substance of the glass ---------------------
+     White at low alpha over a dark substrate. These are the only fills a
+     Nova material is allowed to use. */
+  --nova-tint-soft: rgba(255, 255, 255, 0.06);
+  --nova-tint-base: rgba(255, 255, 255, 0.10);
+  --nova-tint-strong: rgba(255, 255, 255, 0.16);
+
+  /* ---- Blur & saturation ---------------------------------------------------
+     Ceilings, not suggestions. 24px is the most any Nova surface may blur;
+     beyond that the backdrop stops being recognisable and the effect starts
+     shouting over the content. */
+  --nova-glass-blur-sm: 8px;
+  --nova-glass-blur-md: 16px;
+  --nova-glass-blur-lg: 24px;
+  --nova-glass-sat: 118%;
+
+  /* ---- Edges & light -------------------------------------------------------
+     A believable pane has a bright top edge (light from above), a dimmer rim,
+     and a soft inner shade that gives it thickness. */
+  --nova-glass-border: rgba(255, 255, 255, 0.12);
+  --nova-glass-highlight-top: rgba(255, 255, 255, 0.28);
+  --nova-glass-highlight-edge: rgba(255, 255, 255, 0.10);
+  --nova-glass-shadow-inner: rgba(0, 0, 0, 0.45);
+
+  /* ---- Scrim -----------------------------------------------------------------
+     What a T1 overlay dims behind itself. Pure black at a fixed alpha: the
+     scrim must never tint, only darken.
+
+     DEFECT FIX (found during M6.6 visual verification): this token has been
+     *consumed* since M6.2 — by .nova-scrim, .drawer__scrim, .modal::backdrop,
+     .nova-sheet::backdrop and the --scrim bridge — but it was never declared.
+     var(--nova-scrim) resolved to nothing, so every one of those surfaces
+     rendered fully transparent and no overlay in the product dimmed anything
+     behind it. Declaring it here restores all five at once. */
+  --nova-scrim: rgba(0, 0, 0, 0.55);
+
+  /* Displacement scale for the single refracted element (the nav bubble).
+     M6.2 sets this to 0 when the filter cannot run. */
+  --nova-glass-refract: 7;
+
+  /* ---- Elevation — soft, low-contrast, never coloured ---------------------- */
+  --nova-elev-0: none;
+  --nova-elev-1: 0 1px 2px rgba(0, 0, 0, 0.40), 0 2px 8px rgba(0, 0, 0, 0.24);
+  --nova-elev-2: 0 2px 6px rgba(0, 0, 0, 0.44), 0 8px 20px rgba(0, 0, 0, 0.30);
+  --nova-elev-3: 0 6px 16px rgba(0, 0, 0, 0.48), 0 18px 40px rgba(0, 0, 0, 0.36);
+  --nova-elev-4: 0 12px 32px rgba(0, 0, 0, 0.52), 0 32px 72px rgba(0, 0, 0, 0.44);
+
+  /* ---- Curved geometry ------------------------------------------------------
+     A continuous ramp: controls, cards, sheets and the pill all belong to the
+     same family of curves. */
+  --nova-radius-xs: 6px;
+  --nova-radius-sm: 10px;
+  --nova-radius-md: 14px;
+  --nova-radius-lg: 20px;
+  --nova-radius-xl: 28px;
+  --nova-radius-pill: 999px;
+
+  /* ---- Motion ---------------------------------------------------------------
+     Three curves, five durations. Everything Nova animates picks from these.
+     `settle` carries a very small overshoot (1.06 peak) — enough to read as
+     physical, far short of a bounce. */
+  --nova-spring-snap: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --nova-spring-glide: cubic-bezier(0.32, 0.72, 0, 1);
+  --nova-spring-settle: cubic-bezier(0.22, 1.06, 0.3, 1);
+
+  --nova-dur-1: 90ms;   /* press / release feedback     */
+  --nova-dur-2: 140ms;  /* control state change         */
+  --nova-dur-3: 220ms;  /* bubble travel, menu open     */
+  --nova-dur-4: 320ms;  /* sheet, dialog                */
+  --nova-dur-5: 480ms;  /* full-surface transition      */
+
+  /* ---- Focus ----------------------------------------------------------------
+     Neutral by policy: focus is communicated by a bright ring and offset,
+     never by an accent colour. */
+  --nova-focus-ring: #ffffff;
+  --nova-focus-ring-width: 2px;
+  --nova-focus-ring-offset: 2px;
+
+  /* ---- Status — the only chromatic tokens in Nova ---------------------------
+     Reserved for meaning (met / at risk / destructive). Never decorative. */
+  --nova-status-ok: #5fd39a;
+  --nova-status-warn: #e6b84f;
+  --nova-status-danger: #ff7b72;
+
+  /* ==========================================================================
+     M6.6 — MOTION. Added to the token layer, not to the motion layer: Nova
+     declares tokens in exactly one place. Nothing below invents a new number
+     that is not derived from the five durations and the three springs above.
+     ========================================================================== */
+
+  /* ---- Semantic roles -------------------------------------------------------
+     A role is a (duration, easing) pair, used as
+     `transition: transform var(--nova-motion-feedback)`. Components choose a
+     role, never a raw duration, so the whole product retimes from one file. */
+  --nova-motion-feedback: var(--nova-dur-1) var(--nova-spring-snap);  /* press / release       */
+  --nova-motion-control: var(--nova-dur-2) var(--nova-spring-snap);   /* hover, toggle, tint   */
+  --nova-motion-state: var(--nova-dur-2) var(--nova-spring-glide);    /* switches, tracks, exits */
+  --nova-motion-pop: var(--nova-dur-2) var(--nova-spring-settle);     /* menu, popover         */
+  --nova-motion-travel: var(--nova-dur-3) var(--nova-spring-glide);   /* views, scrims, fills  */
+  --nova-motion-arrive: var(--nova-dur-3) var(--nova-spring-settle);  /* something lands       */
+  --nova-motion-surface: var(--nova-dur-4) var(--nova-spring-glide);  /* drawer                */
+  --nova-motion-present: var(--nova-dur-4) var(--nova-spring-settle); /* sheet / dialog enter  */
+
+  /* ---- Displacement ---------------------------------------------------------
+     Every offset a Nova animation may travel. Four steps, all small: motion
+     communicates direction, it does not carry the content across the screen. */
+  --nova-shift-1: 4px;
+  --nova-shift-2: 8px;
+  --nova-shift-3: 12px;
+  --nova-shift-4: 20px;
+
+  /* ---- Scale steps ----------------------------------------------------------
+     Press depths and entry scales. Never below 0.92: further reads as a
+     collapse rather than a press. */
+  --nova-scale-press: 0.975;     /* buttons, rows            */
+  --nova-scale-press-sm: 0.94;   /* icon buttons             */
+  --nova-scale-press-lg: 0.995;  /* whole cards              */
+  --nova-scale-press-tap: 0.92;  /* checkbox, nav glyph      */
+  --nova-scale-press-pill: 0.97; /* filter pills             */
+  --nova-scale-enter: 0.985;     /* dialog arriving          */
+  --nova-scale-pop: 0.96;        /* menu / tooltip arriving  */
+
+  /* ---- Spring physics -------------------------------------------------------
+     Read by js/core/nova-motion.js, which integrates a damped harmonic
+     oscillator and samples it into keyframes. The three presets are the
+     physical counterparts of the three cubic-bezier springs above, so a CSS
+     transition and a JS animation of the same role feel identical.
+
+       snap    zeta 1.00, settles in ~150ms — critically damped, cannot bounce
+       glide   zeta 1.07, settles in ~242ms — overdamped, cannot bounce
+       settle  zeta 0.76, settles in ~304ms — 1.9% overshoot: mass, not bounce
+
+     Damping ratio = damping / (2 * sqrt(stiffness * mass)); the settling
+     times above are measured by tests/phase6-m6-motion.mjs against the same
+     integrator the app uses, and each one lands inside the token duration
+     range it belongs to (dur-2, dur-3, dur-4 respectively). */
+  --nova-spring-mass: 1;
+  --nova-spring-snap-stiffness: 2600;
+  --nova-spring-snap-damping: 102;
+  --nova-spring-glide-stiffness: 1100;
+  --nova-spring-glide-damping: 71;
+  --nova-spring-settle-stiffness: 420;
+  --nova-spring-settle-damping: 31;
+
+  /* Hard ceiling on how far any spring may pass its target, matching the
+     1.06 peak of --nova-spring-settle. Above this it stops reading as mass
+     and starts reading as a bounce, which Nova does not do. */
+  --nova-overshoot: 0.06;
+
+  /* ==========================================================================
+     M6.7 — TYPOGRAPHY. Declared here because Nova declares tokens in exactly
+     one place; css/nova-typography.css consumes them and declares none.
+
+     Researched against Apple's Human Interface Guidelines (Typography) and its
+     iOS/iPadOS Dynamic Type specification tables. Translated, not copied: the
+     principles are Apple's, the numbers are the web's.
+     ========================================================================== */
+
+  /* ---- Family ---------------------------------------------------------------
+     No web font, no CDN, no @font-face, no proprietary file. `-apple-system`
+     is the documented hook that gives Safari/WebKit the real system face with
+     its correct optical size (SF Pro Text below 20pt, SF Pro Display above) —
+     naming "SF Pro" directly would pull a static installed copy and lose that.
+     `system-ui` then covers Windows (Segoe UI Variable) and Android (Roboto),
+     and the tail is only reached on systems with neither.
+
+     Deliberately absent: "Inter". It used to sit FIRST in --font-sans, which
+     meant any machine with Inter installed — common enough among the people
+     most likely to review this — silently overrode the platform's own face on
+     macOS and iOS. A system-font stack whose first entry is not a system font
+     is not a system-font stack. */
+  --nova-font-system: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
+  /* Reserved for genuine code/data typography, never for "technical" flavour. */
+  --nova-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* ---- Weight ---------------------------------------------------------------
+     HIG: "prefer Regular, Medium, Semibold, or Bold ... avoid Ultralight, Thin,
+     and Light, which can be difficult to see, especially when text is small."
+     Nova ships exactly those four, each with one job. */
+  --nova-weight-regular: 400;    /* content, body, values                     */
+  --nova-weight-medium: 500;     /* controls, labels, compact row titles      */
+  --nova-weight-semibold: 600;   /* headings, card titles, emphasis           */
+  --nova-weight-bold: 700;       /* page titles only — the top of the ladder  */
+
+  /* ---- Size -----------------------------------------------------------------
+     Apple's eleven text styles, re-anchored on the web's own default body size.
+     iOS body is 17pt because 17pt is that platform's default; the web's default
+     is 16px, and 1rem is what a browser's text-size setting actually moves. So
+     body = 1rem, and the styles above it keep Apple's RATIOS to body
+     (large-title 2.00x, title-1 1.65x, title-2 1.29x, title-3 1.18x,
+      headline 1.00x, callout 0.94x, subheadline 0.88x).
+
+     Below subheadline the ladder stops being proportional and becomes absolute:
+     footnote/caption/caption-2 sit at 13/12/11px, Apple's own values, because
+     the bottom of the scale is governed by the legibility floor (HIG minimum:
+     11pt on iOS) rather than by a ratio. Scaling them down with everything else
+     would push caption-2 under that floor.
+
+     Everything is rem, so the whole ladder moves with the reader's browser
+     text-size setting — the web's equivalent of Dynamic Type. The two largest
+     roles blend a rem part with a fixed part so headings grow more slowly than
+     body text, the way Apple's own tables compress at the accessibility sizes
+     (LargeTitle 34->60 = 1.8x while Body 17->53 = 3.1x). */
+  --nova-size-large-title: calc(1rem + 16px);  /* 32px at default */
+  --nova-size-title-1: calc(1rem + 10px);      /* 26px at default */
+  --nova-size-title-2: 1.3125rem;              /* 21px */
+  --nova-size-title-3: 1.1875rem;              /* 19px */
+  --nova-size-headline: 1rem;                  /* 16px — body size, heavier */
+  --nova-size-body: 1rem;                      /* 16px — the platform default */
+  --nova-size-callout: 0.9375rem;              /* 15px */
+  --nova-size-subheadline: 0.875rem;           /* 14px */
+  --nova-size-footnote: 0.8125rem;             /* 13px */
+  --nova-size-caption: 0.75rem;                /* 12px */
+  --nova-size-caption-2: 0.6875rem;            /* 11px — the legibility floor */
+
+  /* The one size in Nova that deliberately does NOT scale with the reader's
+     text setting. HIG, Conveying hierarchy: "when people increase text size to
+     read the content in a tabbed window, they don't expect the tab titles to
+     increase in size." A five-destination bar on a 320px screen has nowhere to
+     put a 50% wider label, and the icon plus aria-current already carry the
+     destination. Everything else in the ladder scales; this does not. */
+  --nova-size-nav-label: 11px;
+  /* The app-bar wordmark is chrome for the same reason a tab title is: it
+     labels the application, not its content, and the reader did not enlarge
+     their text in order to read it. Also non-scaling. */
+  --nova-size-chrome-title: 13px;
+
+  /* ---- Leading --------------------------------------------------------------
+     Apple's leading/size ratios, which loosen as text gets smaller. Body is the
+     one deliberate departure: iOS body is 22/17 = 1.29 because it is mostly
+     labels, whereas a note, a task description or a settings explanation on the
+     web is read as a paragraph. HIG explicitly asks for looser leading in that
+     situation, so body sits at 1.5. */
+  --nova-leading-large-title: 1.21;
+  --nova-leading-title-1: 1.21;
+  --nova-leading-title-2: 1.27;
+  --nova-leading-title-3: 1.25;
+  --nova-leading-headline: 1.29;
+  --nova-leading-body: 1.5;
+  --nova-leading-callout: 1.4;
+  --nova-leading-subheadline: 1.43;
+  --nova-leading-footnote: 1.38;
+  --nova-leading-caption: 1.33;
+  --nova-leading-caption-2: 1.27;
+
+  /* ---- Tracking -------------------------------------------------------------
+     The system font retracks itself at every point size; the web cannot, so
+     Nova approximates the shape of that curve: tighter as text grows, neutral
+     at reading sizes, a hair open at the very bottom where counters close up.
+     Nothing here is decorative, and nothing exceeds 0.022em in either
+     direction — dashboard-style 1px/2px tracking is not a Nova value. */
+  --nova-tracking-large-title: -0.022em;
+  --nova-tracking-title-1: -0.020em;
+  --nova-tracking-title-2: -0.017em;
+  --nova-tracking-title-3: -0.014em;
+  --nova-tracking-headline: -0.011em;
+  --nova-tracking-body: -0.006em;
+  --nova-tracking-callout: -0.005em;
+  --nova-tracking-subheadline: -0.004em;
+  --nova-tracking-footnote: -0.002em;
+  --nova-tracking-caption: 0em;
+  --nova-tracking-caption-2: 0.005em;
+  /* The one intentional exception: an uppercase eyebrow needs air or it reads
+     as a block. Three different values (0.04 / 0.09 / 0.12em) existed before
+     M6.7; this is the only one now. */
+  --nova-tracking-caps: 0.06em;
+}
+
+/* ==========================================================================
+   Light mode — the same material, re-derived.
+   Dark glass is white light over a dark substrate; light glass is white
+   substrate with a soft grey shade. Alphas rise because a light backdrop
+   needs more body to stay legible.
+   ========================================================================== */
+:root[data-theme="light"] {
+  --nova-ink-0: #111111;
+  --nova-ink-1: #3c3c3c;
+  --nova-ink-2: #6b6b6b;
+  /* #8e8e8e measured 2.98:1 on --nova-surface-0 in Chromium — just under the
+     3:1 floor this ramp is held to. Darkened to #8a8a8a (3.14:1). */
+  --nova-ink-3: #8a8a8a;
+
+  --nova-surface-0: #f4f4f4;
+  --nova-surface-1: #ffffff;
+  --nova-surface-2: #fafafa;
+  --nova-surface-3: #ededed;
+
+  --nova-tint-soft: rgba(255, 255, 255, 0.55);
+  --nova-tint-base: rgba(255, 255, 255, 0.70);
+  --nova-tint-strong: rgba(255, 255, 255, 0.86);
+
+  --nova-glass-blur-sm: 8px;
+  --nova-glass-blur-md: 16px;
+  --nova-glass-blur-lg: 24px;
+  --nova-glass-sat: 112%;
+
+  --nova-glass-border: rgba(0, 0, 0, 0.10);
+  --nova-glass-highlight-top: rgba(255, 255, 255, 0.90);
+  --nova-glass-highlight-edge: rgba(255, 255, 255, 0.60);
+  --nova-glass-shadow-inner: rgba(0, 0, 0, 0.08);
+
+  /* Lighter than dark mode: on a bright substrate a heavy scrim reads as a
+     modal blackout rather than as depth. */
+  --nova-scrim: rgba(0, 0, 0, 0.35);
+
+  --nova-glass-refract: 6;
+
+  --nova-elev-0: none;
+  --nova-elev-1: 0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.05);
+  --nova-elev-2: 0 2px 6px rgba(0, 0, 0, 0.08), 0 8px 20px rgba(0, 0, 0, 0.07);
+  --nova-elev-3: 0 6px 16px rgba(0, 0, 0, 0.10), 0 18px 40px rgba(0, 0, 0, 0.09);
+  --nova-elev-4: 0 12px 32px rgba(0, 0, 0, 0.12), 0 32px 72px rgba(0, 0, 0, 0.10);
+
+  --nova-radius-xs: 6px;
+  --nova-radius-sm: 10px;
+  --nova-radius-md: 14px;
+  --nova-radius-lg: 20px;
+  --nova-radius-xl: 28px;
+  --nova-radius-pill: 999px;
+
+  --nova-spring-snap: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --nova-spring-glide: cubic-bezier(0.32, 0.72, 0, 1);
+  --nova-spring-settle: cubic-bezier(0.22, 1.06, 0.3, 1);
+
+  --nova-dur-1: 90ms;
+  --nova-dur-2: 140ms;
+  --nova-dur-3: 220ms;
+  --nova-dur-4: 320ms;
+  --nova-dur-5: 480ms;
+
+  --nova-focus-ring: #0a0a0a;
+  --nova-focus-ring-width: 2px;
+  --nova-focus-ring-offset: 2px;
+
+  --nova-status-ok: #0f7a4d;
+  --nova-status-warn: #8a5d00;
+  --nova-status-danger: #b3261e;
+}
+
+/* ==========================================================================
+   Reduced motion — handled in the tokens, so no component has to remember.
+   Durations collapse and the springs become linear; nothing that depends on
+   these tokens can animate. Both the OS preference and the in-app setting
+   are honoured.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nova-dur-1: 0ms;
+    --nova-dur-2: 0ms;
+    --nova-dur-3: 0ms;
+    --nova-dur-4: 0ms;
+    --nova-dur-5: 0ms;
+    --nova-spring-snap: linear;
+    --nova-spring-glide: linear;
+    --nova-spring-settle: linear;
+    --nova-glass-refract: 0;
+    /* M6.6: nothing may be displaced either — a zero-duration animation that
+       still declares an 8px offset is a jump, not a transition. */
+    --nova-shift-1: 0px;
+    --nova-shift-2: 0px;
+    --nova-shift-3: 0px;
+    --nova-shift-4: 0px;
+  }
+}
+
+:root[data-motion="reduced"] {
+  --nova-dur-1: 0ms;
+  --nova-dur-2: 0ms;
+  --nova-dur-3: 0ms;
+  --nova-dur-4: 0ms;
+  --nova-dur-5: 0ms;
+  --nova-spring-snap: linear;
+  --nova-spring-glide: linear;
+  --nova-spring-settle: linear;
+  --nova-glass-refract: 0;
+  --nova-shift-1: 0px;
+  --nova-shift-2: 0px;
+  --nova-shift-3: 0px;
+  --nova-shift-4: 0px;
+}

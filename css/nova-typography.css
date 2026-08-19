@@ -1,0 +1,913 @@
+/* ==========================================================================
+   NOVA — typography (Phase 6, M6.7)
+
+   The one place in the product that decides what text looks like.
+
+   Researched against Apple's Human Interface Guidelines (Typography) and the
+   iOS/iPadOS Dynamic Type specification tables, then translated to the web.
+   The principles taken from Apple are:
+
+     · one typeface, the platform's own, never a downloaded one
+     · text STYLES, not element names: a fixed set of size/weight/leading
+       combinations that together form the hierarchy
+     · hierarchy from weight + size + ink, not from bulk
+     · Regular / Medium / Semibold / Bold only — no Ultralight, Thin or Light
+     · leading loosens as text shrinks, and loosens further for real paragraphs
+     · tracking tightens as text grows; it is never decoration
+     · the layout must survive the reader enlarging the text
+     · symbols and text are weight- and size-matched so they read as one object
+
+   Rules this file is held to by tests/phase6-m7-typography.mjs:
+     1. It declares NO Nova token — tokens live in css/nova-tokens.css.
+     2. It is the only Nova layer that declares font-size, font-weight,
+        line-height, letter-spacing, font-family or text-transform.
+     3. Every value it sets comes from a token. No literal px size, no literal
+        weight, no literal tracking.
+     4. It declares no material (background, border, shadow, backdrop-filter)
+        and no motion (transition, animation, keyframes) — those layers own
+        those, and this one only owns text.
+   ========================================================================== */
+
+/* ==========================================================================
+   1. THE BRIDGE
+   Phases 1-5 wrote ~135 rules against --font-sans, --fs-*, --fw-*, --lh-* and
+   --ls-*. Re-pointing those tokens at the Nova ladder migrates all of them at
+   once, which is why this milestone rewrites almost no component CSS. The
+   legacy names stay valid; only what they resolve to changes.
+
+   css/tokens.css declares these in :root and never re-declares them for the
+   light theme, so a single :root bridge is enough here (verified in Chromium;
+   contrast with the M6.5 colour bridge, which needed both blocks because
+   tokens.css does re-declare colour for light).
+   ========================================================================== */
+:root {
+  --font-sans: var(--nova-font-system);
+  --font-mono: var(--nova-font-mono);
+
+  --fs-display: var(--nova-size-large-title);
+  --fs-h1: var(--nova-size-title-1);
+  --fs-h2: var(--nova-size-title-2);
+  --fs-h3: var(--nova-size-title-3);
+  --fs-body: var(--nova-size-body);
+  --fs-sm: var(--nova-size-callout);
+  --fs-xs: var(--nova-size-subheadline);
+  --fs-2xs: var(--nova-size-caption);
+
+  --fw-regular: var(--nova-weight-regular);
+  --fw-medium: var(--nova-weight-medium);
+  --fw-semibold: var(--nova-weight-semibold);
+
+  --lh-tight: var(--nova-leading-title-1);
+  --lh-snug: var(--nova-leading-title-3);
+  --lh-body: var(--nova-leading-body);
+
+  --ls-tight: var(--nova-tracking-title-1);
+  --ls-normal: var(--nova-tracking-body);
+  --ls-caps: var(--nova-tracking-caps);
+}
+
+/* ==========================================================================
+   2. THE ELEVEN TEXT STYLES
+   Apple's set, verbatim in name and role. Available as classes so the
+   styleguide and any future view can name a style instead of inventing one.
+   Every semantic role below is built from exactly one of these.
+   ========================================================================== */
+.nova-text {
+  font-family: var(--nova-font-system);
+}
+
+.nova-text--large-title {
+  font-size: var(--nova-size-large-title);
+  font-weight: var(--nova-weight-bold);
+  line-height: var(--nova-leading-large-title);
+  letter-spacing: var(--nova-tracking-large-title);
+}
+
+.nova-text--title-1 {
+  font-size: var(--nova-size-title-1);
+  font-weight: var(--nova-weight-bold);
+  line-height: var(--nova-leading-title-1);
+  letter-spacing: var(--nova-tracking-title-1);
+}
+
+.nova-text--title-2 {
+  font-size: var(--nova-size-title-2);
+  font-weight: var(--nova-weight-semibold);
+  line-height: var(--nova-leading-title-2);
+  letter-spacing: var(--nova-tracking-title-2);
+}
+
+.nova-text--title-3 {
+  font-size: var(--nova-size-title-3);
+  font-weight: var(--nova-weight-semibold);
+  line-height: var(--nova-leading-title-3);
+  letter-spacing: var(--nova-tracking-title-3);
+}
+
+/* Headline is body's size at semibold — Apple's own trick for a heading that
+   sits inside content without shouting. */
+.nova-text--headline {
+  font-size: var(--nova-size-headline);
+  font-weight: var(--nova-weight-semibold);
+  line-height: var(--nova-leading-headline);
+  letter-spacing: var(--nova-tracking-headline);
+}
+
+.nova-text--body {
+  font-size: var(--nova-size-body);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-body);
+  letter-spacing: var(--nova-tracking-body);
+}
+
+.nova-text--callout {
+  font-size: var(--nova-size-callout);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-callout);
+  letter-spacing: var(--nova-tracking-callout);
+}
+
+.nova-text--subheadline {
+  font-size: var(--nova-size-subheadline);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-subheadline);
+  letter-spacing: var(--nova-tracking-subheadline);
+}
+
+.nova-text--footnote {
+  font-size: var(--nova-size-footnote);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-footnote);
+  letter-spacing: var(--nova-tracking-footnote);
+}
+
+.nova-text--caption {
+  font-size: var(--nova-size-caption);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-caption);
+  letter-spacing: var(--nova-tracking-caption);
+}
+
+.nova-text--caption-2 {
+  font-size: var(--nova-size-caption-2);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-caption-2);
+  letter-spacing: var(--nova-tracking-caption-2);
+}
+
+/* ==========================================================================
+   3. THE DOCUMENT
+   ========================================================================== */
+body {
+  font-family: var(--nova-font-system);
+  font-size: var(--nova-size-body);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-body);
+  letter-spacing: var(--nova-tracking-body);
+  /* Contextual alternates are part of how the system face sets itself. */
+  font-feature-settings: "cv01" off;
+}
+
+/* A heading element carries no size of its own: the semantic role a view gives
+   it does. This kills the "every h2 is a different size on a different page"
+   class of drift at the root. */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--nova-font-system);
+  font-weight: var(--nova-weight-semibold);
+  line-height: var(--nova-leading-title-3);
+  letter-spacing: var(--nova-tracking-title-3);
+  text-wrap: balance;
+}
+
+/* ==========================================================================
+   4. SEMANTIC ROLES
+   Each role names a job in StudentHub and resolves to exactly one text style.
+   Existing class hooks are reused; nothing is renamed.
+   ========================================================================== */
+
+/* -- page-title ------------------------------------------------------------
+   The same on Dashboard, Subjects, Tasks, Notes, Exams, Attendance, Goals,
+   Timetable, Focus, AI, Settings and the styleguide. One operating system. */
+.page-head__title,
+.nova-text--page-title {
+  font-size: var(--nova-size-title-1);
+  font-weight: var(--nova-weight-bold);
+  line-height: var(--nova-leading-title-1);
+  letter-spacing: var(--nova-tracking-title-1);
+  color: var(--nova-ink-0);
+}
+
+/* -- page-subtitle --------------------------------------------------------- */
+.page-head__desc,
+.nova-text--page-subtitle {
+  font-size: var(--nova-size-callout);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-body);
+  letter-spacing: var(--nova-tracking-callout);
+  color: var(--nova-ink-2);
+}
+
+/* -- section-title ---------------------------------------------------------
+   A section heading inside a page. Headline, so it separates without
+   competing with the page title. */
+.section__title,
+.nova-text--section-title {
+  font-size: var(--nova-size-headline);
+  font-weight: var(--nova-weight-semibold);
+  line-height: var(--nova-leading-headline);
+  letter-spacing: var(--nova-tracking-headline);
+  color: var(--nova-ink-0);
+}
+
+/* -- eyebrow ---------------------------------------------------------------
+   The only uppercase in Nova, and the only place tracking opens up. */
+.t-eyebrow,
+.stat__label,
+.divider,
+.weekgrid__dayhead,
+.drawer__label,
+.nova-text--eyebrow {
+  font-size: var(--nova-size-caption-2);
+  font-weight: var(--nova-weight-semibold);
+  line-height: var(--nova-leading-caption-2);
+  letter-spacing: var(--nova-tracking-caps);
+  text-transform: uppercase;
+}
+
+/* -- card-title ------------------------------------------------------------
+   AUDIT FINDING (M6.7): the same semantic level was set five different ways —
+   .card__title h3/medium, .exam-card__title & .goal-card__title &
+   .note-card__title & .subject-card__title h3/semibold, .task-row__title
+   body/medium, .class-card__subject body/medium, .att-row__subject
+   body/medium. A card title is one thing, so it is now one style: callout at
+   semibold, which is deliberately NOT a miniature page heading. */
+.card__title,
+.subject-card__title,
+.task-row__title,
+.note-card__title,
+.exam-card__title,
+.goal-card__title,
+.class-card__subject,
+.att-row__subject,
+.att-subject__name,
+.att-date__day,
+.today-row__subject,
+.nova-text--card-title {
+  font-size: var(--nova-size-callout);
+  font-weight: var(--nova-weight-semibold);
+  line-height: var(--nova-leading-callout);
+  letter-spacing: var(--nova-tracking-callout);
+  color: var(--nova-ink-0);
+}
+
+/* The compact variants used on the dashboard and inside dialogs step down one
+   place in the ladder rather than inventing a sixth treatment. */
+.task-row--compact .task-row__title,
+.note-card--compact .note-card__title,
+.exam-card--compact .exam-card__title,
+.goal-card--compact .goal-card__title {
+  font-size: var(--nova-size-subheadline);
+  font-weight: var(--nova-weight-medium);
+  line-height: var(--nova-leading-subheadline);
+  letter-spacing: var(--nova-tracking-subheadline);
+}
+
+/* -- secondary-label -------------------------------------------------------
+   Supporting text on a card: one step down in size, two steps down in ink. */
+.subject-card__meta,
+.note-card__snippet,
+.nextclass__meta,
+.detail-list dd,
+.nova-text--secondary-label {
+  font-size: var(--nova-size-subheadline);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-body);
+  letter-spacing: var(--nova-tracking-subheadline);
+  color: var(--nova-ink-2);
+}
+
+/* -- metadata --------------------------------------------------------------
+   Dates, counts, subject codes, "3 of 8" — the quietest readable text. */
+.task-row__meta,
+.note-card__meta,
+.exam-card__meta,
+.goal-card__meta,
+.class-card__meta,
+.att-row__meta,
+.att-subject__meta,
+.att-history__date,
+.att-date__meta,
+.today-row__meta,
+.stat__meta,
+.detail-list dt,
+.sidebar__foot,
+.note-editor__meta,
+.nova-text--metadata {
+  font-size: var(--nova-size-footnote);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-footnote);
+  letter-spacing: var(--nova-tracking-footnote);
+  color: var(--nova-ink-2);
+}
+
+/* Descriptions are metadata's longer sibling: same quiet ink, reading leading,
+   because these genuinely wrap to three and four lines. HIG: do not use tight
+   leading for three or more lines. */
+.task-row__notes,
+.note-card__snippet,
+.exam-card__notes,
+.goal-card__desc,
+.class-card__notes,
+.att-subject__guidance,
+.att-summary__guidance,
+.goal-offer__text,
+.nova-text--description {
+  line-height: var(--nova-leading-body);
+}
+
+/* -- statistic + statistic-label -------------------------------------------
+   AUDIT FINDING (M6.7): two different viewport-driven clamps existed for the
+   same role — .stat__value clamp(1.5rem … 1.875rem) and .att-summary__value
+   clamp(2rem … 2.75rem). Both scaled with the VIEWPORT, which means neither
+   responded when a reader enlarged text; and 2.75rem is a marketing number,
+   not an interface one. Both now use the title ladder with tabular figures. */
+.stat__value,
+.att-summary__value,
+.att-subject__value,
+.nova-text--statistic {
+  font-size: var(--nova-size-title-1);
+  font-weight: var(--nova-weight-semibold);
+  line-height: var(--nova-leading-title-1);
+  letter-spacing: var(--nova-tracking-title-1);
+  font-variant-numeric: tabular-nums;
+  color: var(--nova-ink-0);
+}
+
+.att-summary__value {
+  font-size: var(--nova-size-large-title);
+  line-height: var(--nova-leading-large-title);
+  letter-spacing: var(--nova-tracking-large-title);
+}
+
+.att-subject__value {
+  font-size: var(--nova-size-title-3);
+  line-height: var(--nova-leading-title-3);
+  letter-spacing: var(--nova-tracking-title-3);
+}
+
+.stat__value--empty {
+  font-weight: var(--nova-weight-regular);
+}
+
+.att-summary__counts,
+.goal-card__figures,
+.nova-text--statistic-label {
+  font-size: var(--nova-size-footnote);
+  font-weight: var(--nova-weight-medium);
+  line-height: var(--nova-leading-footnote);
+  letter-spacing: var(--nova-tracking-footnote);
+  font-variant-numeric: tabular-nums;
+  color: var(--nova-ink-2);
+}
+
+/* -- numbers ---------------------------------------------------------------
+   HIG-aligned: numbers belong to the same typeface as everything else. What
+   they need is not a monospaced FONT but monospaced FIGURES, so columns line
+   up and a live counter does not jitter as it ticks. Applied wherever a number
+   is compared, aligned or updated in place. */
+.t-numeric,
+.stat__value,
+.att-summary__value,
+.att-subject__value,
+.goal-card__percent,
+.nova-ring__label,
+.progress,
+.task-filter__count,
+.note-filter__count,
+.exam-filter__count,
+.goal-filter__count,
+.task-group__count,
+.note-group__count,
+.exam-group__count,
+.daychip__count,
+.att-row__time,
+.class-card__time,
+.today-row__time,
+.weekgrid__hour {
+  font-variant-numeric: tabular-nums;
+}
+
+/* AUDIT FINDING (M6.7): seven places reached for --font-mono to say "this is
+   data". A clock time is not code. Times return to the system face with
+   tabular figures, which aligns just as well and stops the interface changing
+   voice mid-row. Monospace is kept only where the glyphs really are code —
+   see the intentional exceptions in section 8. */
+.att-row__time,
+.class-card__time,
+.today-row__time,
+.weekgrid__hour,
+.weekgrid__entry span,
+.subject-code {
+  font-family: var(--nova-font-system);
+}
+
+.subject-code {
+  font-size: var(--nova-size-caption-2);
+  font-weight: var(--nova-weight-medium);
+  letter-spacing: var(--nova-tracking-caps);
+  font-variant-numeric: tabular-nums;
+}
+
+/* -- empty-state ----------------------------------------------------------- */
+.empty__title,
+.nova-text--empty-state-title {
+  font-size: var(--nova-size-title-3);
+  font-weight: var(--nova-weight-semibold);
+  line-height: var(--nova-leading-title-3);
+  letter-spacing: var(--nova-tracking-title-3);
+  color: var(--nova-ink-0);
+}
+
+.empty__text,
+.nova-text--empty-state-body {
+  font-size: var(--nova-size-callout);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-body);
+  letter-spacing: var(--nova-tracking-callout);
+  color: var(--nova-ink-2);
+}
+
+/* ==========================================================================
+   5. CONTROLS
+   ========================================================================== */
+
+/* -- button-label ---------------------------------------------------------- */
+.btn,
+.nova-text--button-label {
+  font-size: var(--nova-size-callout);
+  font-weight: var(--nova-weight-semibold);
+  line-height: var(--nova-leading-callout);
+  letter-spacing: var(--nova-tracking-callout);
+}
+
+.btn--sm {
+  font-size: var(--nova-size-subheadline);
+  letter-spacing: var(--nova-tracking-subheadline);
+}
+
+/* Filter pills and segmented controls are controls, not headings. */
+.segmented__btn,
+.task-filter,
+.note-filter,
+.exam-filter,
+.goal-filter,
+.daychip,
+.chip {
+  font-size: var(--nova-size-subheadline);
+  font-weight: var(--nova-weight-medium);
+  line-height: var(--nova-leading-subheadline);
+  letter-spacing: var(--nova-tracking-subheadline);
+}
+
+.task-filter__count,
+.note-filter__count,
+.exam-filter__count,
+.goal-filter__count,
+.task-group__count,
+.note-group__count,
+.exam-group__count,
+.daychip__count {
+  font-size: var(--nova-size-caption);
+  font-weight: var(--nova-weight-regular);
+  letter-spacing: var(--nova-tracking-caption);
+}
+
+.chip {
+  font-size: var(--nova-size-caption);
+  letter-spacing: var(--nova-tracking-caption);
+}
+
+.skip-link {
+  font-size: var(--nova-size-callout);
+  font-weight: var(--nova-weight-semibold);
+  letter-spacing: var(--nova-tracking-callout);
+}
+
+/* ==========================================================================
+   6. FORMS
+   The ranking that matters: a value the student typed outranks the label,
+   which outranks the placeholder. Placeholder weight is never raised to
+   compensate for low contrast — the ink ramp does that job.
+   ========================================================================== */
+
+/* -- input-label ----------------------------------------------------------- */
+.label,
+.task-controls__label,
+.note-controls__label,
+.exam-controls__label,
+.goal-controls__label,
+.nova-text--input-label {
+  font-size: var(--nova-size-subheadline);
+  font-weight: var(--nova-weight-medium);
+  line-height: var(--nova-leading-subheadline);
+  letter-spacing: var(--nova-tracking-subheadline);
+  color: var(--nova-ink-1);
+}
+
+/* -- input-value ----------------------------------------------------------- */
+.input,
+.select,
+.textarea,
+.check,
+.nova-text--input-value {
+  font-family: var(--nova-font-system);
+  font-size: var(--nova-size-body);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-body);
+  letter-spacing: var(--nova-tracking-body);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  font-weight: var(--nova-weight-regular);
+  letter-spacing: var(--nova-tracking-body);
+}
+
+/* -- helper + validation ---------------------------------------------------
+   Both are footnotes. Error text is distinguished by ink AND by its own
+   wording, never by colour alone. */
+.hint,
+.error-text {
+  font-size: var(--nova-size-footnote);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-footnote);
+  letter-spacing: var(--nova-tracking-footnote);
+}
+
+.error-text,
+.note-editor__status.is-error {
+  font-weight: var(--nova-weight-medium);
+}
+
+/* ==========================================================================
+   7. NAVIGATION
+   The label is deliberately quiet, but never faint: caption-2 at medium is the
+   smallest thing in Nova and still clears the contrast floor. Selection is
+   carried by ink and by the glass bubble behind it, never by hue and never by
+   a size change — a tab label that grows when selected makes the bar twitch.
+   ========================================================================== */
+.navlink,
+.nova-text--navigation-label {
+  font-size: var(--nova-size-caption-2);
+  font-weight: var(--nova-weight-medium);
+  line-height: var(--nova-leading-caption-2);
+  letter-spacing: var(--nova-tracking-caption-2);
+}
+
+/* Size-stable on purpose — see --nova-size-nav-label in css/nova-tokens.css. */
+.novabar .navlink__label {
+  font-size: var(--nova-size-nav-label);
+  font-weight: var(--nova-weight-medium);
+  letter-spacing: var(--nova-tracking-caption-2);
+}
+
+/* Selected: same size, same weight, brighter ink. */
+.novabar .navlink[aria-current="page"] .navlink__label {
+  font-weight: var(--nova-weight-semibold);
+}
+
+/* The sidebar and the drawer are lists, not a tab bar: they get a readable
+   row label rather than a tab caption. */
+.sidebar .navlink,
+.navlink--drawer {
+  font-size: var(--nova-size-callout);
+  font-weight: var(--nova-weight-medium);
+  line-height: var(--nova-leading-callout);
+  letter-spacing: var(--nova-tracking-callout);
+}
+
+.sidebar .navlink[aria-current="page"],
+.navlink--drawer[aria-current="page"] {
+  font-weight: var(--nova-weight-semibold);
+}
+
+/* Size-stable chrome — see --nova-size-chrome-title in css/nova-tokens.css. */
+.appbar__title {
+  font-size: var(--nova-size-chrome-title);
+  font-weight: var(--nova-weight-semibold);
+  letter-spacing: var(--nova-tracking-caps);
+  text-transform: uppercase;
+}
+
+.appbar__mark {
+  font-size: var(--nova-size-caption);
+  font-weight: var(--nova-weight-bold);
+  letter-spacing: var(--nova-tracking-caption);
+}
+
+/* ==========================================================================
+   8. OVERLAYS
+   Menus compact, dialogs hierarchical, sheets native. All of it sits on
+   Liquid Glass, so legibility comes from the ink ramp and the material —
+   never from a text shadow, an opaque panel or a heavier weight.
+   ========================================================================== */
+.modal__title,
+.nova-sheet__title,
+.nova-text--dialog-title {
+  font-size: var(--nova-size-title-3);
+  font-weight: var(--nova-weight-semibold);
+  line-height: var(--nova-leading-title-3);
+  letter-spacing: var(--nova-tracking-title-3);
+  color: var(--nova-ink-0);
+}
+
+.modal__desc,
+.nova-text--dialog-body {
+  font-size: var(--nova-size-callout);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-body);
+  letter-spacing: var(--nova-tracking-callout);
+  color: var(--nova-ink-2);
+}
+
+.nova-menu__item,
+.nova-text--menu-item {
+  font-size: var(--nova-size-callout);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-callout);
+  letter-spacing: var(--nova-tracking-callout);
+}
+
+.toast,
+.nova-text--toast {
+  font-size: var(--nova-size-subheadline);
+  font-weight: var(--nova-weight-medium);
+  line-height: var(--nova-leading-subheadline);
+  letter-spacing: var(--nova-tracking-subheadline);
+}
+
+.nova-tooltip,
+.nova-text--tooltip {
+  font-size: var(--nova-size-caption);
+  font-weight: var(--nova-weight-regular);
+  line-height: var(--nova-leading-caption);
+  letter-spacing: var(--nova-tracking-caption);
+}
+
+.notice {
+  font-size: var(--nova-size-callout);
+  line-height: var(--nova-leading-body);
+  letter-spacing: var(--nova-tracking-callout);
+}
+
+.notice__list {
+  font-size: var(--nova-size-footnote);
+  line-height: var(--nova-leading-body);
+  letter-spacing: var(--nova-tracking-footnote);
+}
+
+/* ==========================================================================
+   9. INTENTIONAL EXCEPTIONS
+   Documented rather than normalised away.
+   ========================================================================== */
+
+/* A. The note editor's title field is a page title the student can type into.
+      It keeps the title-1 role on purpose: what you type is what the note is
+      called, so it should look like the note's heading, not like a form
+      field. */
+.note-editor__title {
+  font-size: var(--nova-size-title-1);
+  font-weight: var(--nova-weight-bold);
+  line-height: var(--nova-leading-title-1);
+  letter-spacing: var(--nova-tracking-title-1);
+}
+
+.note-editor__title::placeholder {
+  font-weight: var(--nova-weight-regular);
+}
+
+/* B. The note body and preview are DOCUMENT typography, not interface
+      typography: the student's own prose, read as a page. Body size, reading
+      leading, and a heading ladder of their own that belongs to the markdown,
+      not to the app shell. */
+.note-editor__body,
+.note-preview {
+  font-family: var(--nova-font-system);
+  font-size: var(--nova-size-body);
+  line-height: var(--nova-leading-body);
+  letter-spacing: var(--nova-tracking-body);
+}
+
+.note-preview h1 {
+  font-size: var(--nova-size-title-2);
+  line-height: var(--nova-leading-title-2);
+  letter-spacing: var(--nova-tracking-title-2);
+}
+
+.note-preview h2 {
+  font-size: var(--nova-size-title-3);
+  line-height: var(--nova-leading-title-3);
+  letter-spacing: var(--nova-tracking-title-3);
+}
+
+.note-preview h3 {
+  font-size: var(--nova-size-headline);
+  line-height: var(--nova-leading-headline);
+  letter-spacing: var(--nova-tracking-headline);
+}
+
+.note-preview strong {
+  font-weight: var(--nova-weight-semibold);
+}
+
+/* C. Genuine code keeps the monospaced face — this is the only surviving use
+      of --nova-font-mono, and it is code, not decoration. */
+.note-preview code,
+.note-preview pre,
+.t-mono {
+  font-family: var(--nova-font-mono);
+}
+
+/* D. The week grid packs seven columns into 320px. Its entries are the one
+      place a caption-2 line is intentionally set tight, because they are one
+      or two lines inside a fixed cell — HIG allows tight leading exactly
+      there, and forbids it at three lines or more.
+      AUDIT FINDING (M6.7): the compact variant hard-coded 10px, below the 11px
+      legibility floor. It now sits on caption-2, the floor itself. */
+.weekgrid__entry {
+  font-size: var(--nova-size-caption-2);
+  line-height: var(--nova-leading-caption-2);
+  letter-spacing: var(--nova-tracking-caption-2);
+}
+
+.weekgrid__entry strong {
+  font-size: var(--nova-size-caption-2);
+  font-weight: var(--nova-weight-semibold);
+}
+
+.weekgrid__entry--compact span {
+  font-size: var(--nova-size-caption-2);
+}
+
+/* ==========================================================================
+   10. TEXT AND SYMBOL
+   Apple weight-matches SF Symbols to adjacent text so the pair reads as one
+   object. Nova's icons are hand-built at a 1.6 stroke on a 24 grid (M6.4), so
+   the matching is done from the other side: the icon is sized from the text it
+   sits beside, and both are centred on the same optical line.
+   ========================================================================== */
+.btn svg,
+.navlink__icon,
+.nova-menu__item svg,
+.empty__icon svg,
+.notice svg {
+  /* An icon is a glyph: it takes the line box of the text it accompanies
+     rather than imposing one of its own. */
+  vertical-align: middle;
+  flex: none;
+}
+
+/* A label and its icon share a baseline-ish centre line. `align-items: center`
+   on the row plus a matched line-height is what actually makes a 17px glyph
+   sit right next to a 15px word. */
+.btn {
+  align-items: center;
+}
+
+.navlink {
+  line-height: var(--nova-leading-caption-2);
+}
+
+/* ==========================================================================
+   11. LARGE TEXT
+   HIG: keep truncation to a minimum as font size increases, let text wrap, and
+   keep the hierarchy intact. Nothing here hides a typography problem; these
+   rules make room for one.
+   ========================================================================== */
+.page-head__title,
+.card__title,
+.subject-card__title,
+.task-row__title,
+.note-card__title,
+.exam-card__title,
+.goal-card__title,
+.empty__title,
+.modal__title,
+.nova-sheet__title,
+.stat__value,
+.att-summary__value {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* DEFECT FIX (M6.7, found by testing 320px at a 150% browser text size).
+   Two controls assumed their text would never grow and pushed the Settings
+   page 66px wider than the viewport:
+
+     · .segmented is an inline-flex track with no wrap, so System / Dark /
+       Light could only ever sit on one line. HIG's advice for a horizontally
+       constrained context is a stacked layout, so the track now wraps — at the
+       default size it still fits on one row and looks unchanged.
+     · .chip is white-space: nowrap, so "Local storage available" could not
+       break. It can now.
+
+   Neither is hidden with overflow, and neither is fixed by shrinking the text:
+   the container yields, which is the rule this milestone is held to. */
+.segmented {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.segmented__btn {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.chip {
+  max-width: 100%;
+  white-space: normal;
+}
+
+/* The three shared containers that assumed their contents would never grow.
+   Measured at 320px with the browser text size at 150% and 200%, the same
+   three shapes were responsible for the overflow on every route:
+
+     · .u-row / .u-between are horizontal flex rows with no wrap, so a label
+       and its button could only ever sit side by side;
+     · .btn is white-space: nowrap, so a long action label pushed its own
+       container open instead of running onto a second line;
+     · .select inherited the width of whichever of those it sat in;
+     · .card__head is the same title-plus-status shape as .u-between and was
+       the last 14px of overflow left on Settings at 200%;
+     · the four *-controls rows (search + sort) are the same shape again, and
+       were the only thing still overflowing at 768 and 1024.
+
+   All three now yield. At the default text size nothing wraps, because
+   nothing needs to — flex-wrap only engages once the content genuinely does
+   not fit, which is exactly the condition being fixed. */
+.u-row,
+.u-between,
+.card__head,
+.section__head,
+.task-controls,
+.note-controls,
+.exam-controls,
+.goal-controls {
+  flex-wrap: wrap;
+}
+
+/* Wrapping is not enough on its own: a flex ITEM inside a non-wrapping parent
+   is sized from its max-content, so the row has to be capped to its container
+   before it will agree to wrap at all. */
+.task-controls,
+.note-controls,
+.exam-controls,
+.goal-controls,
+.card__head,
+.section__head {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.btn {
+  white-space: normal;
+  min-width: 0;
+}
+
+.select,
+.input,
+.textarea {
+  max-width: 100%;
+}
+
+/* An empty state centres its children in a flex column, and a shrink-to-fit
+   child in a centred column takes its max-content width — which is wider than
+   the column as soon as the text grows. Measured at 320px/200%: the title and
+   the action row of every empty state escaped their own card. */
+.empty > *,
+.empty__title,
+.empty__text,
+.empty .u-row {
+  max-width: 100%;
+}
+
+/* Long single tokens — a subject code, a URL in a note, a filename — must
+   break rather than push a card open. */
+.card,
+.task-row,
+.note-card,
+.exam-card,
+.goal-card,
+.subject-card,
+.class-card,
+.att-row,
+.stat,
+.empty,
+.modal__body,
+.nova-sheet__body {
+  min-width: 0;
+  overflow-wrap: break-word;
+}

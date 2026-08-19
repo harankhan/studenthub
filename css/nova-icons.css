@@ -1,0 +1,50 @@
+/* ==========================================================================
+   NOVA — icon normalisation (Phase 6, M6.4)
+
+   The registry draws every glyph with one geometry, but Phase 1–5 CSS sets
+   stroke-width per context (1.6, 1.7 and 1.8 in different files), so the same
+   icon rendered heavier in a button than in the navigation. This layer gives
+   the family one optical weight everywhere, without touching the component
+   stylesheets that M6.5 will rework.
+
+   Additive only: it styles Nova icons by their registry marker, nothing else.
+   ========================================================================== */
+
+svg[data-nova-icon] {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* Keep hairlines crisp when a glyph is scaled down to 14–16px. */
+  vector-effect: non-scaling-stroke;
+  flex: none;
+}
+
+/* Small sizes need a hair more weight to hold their colour on a dark ground;
+   large sizes need a hair less so they do not look drawn with a marker. */
+svg[data-nova-icon][width="14"],
+svg[data-nova-icon][width="15"],
+svg[data-nova-icon][width="16"] {
+  stroke-width: 1.7;
+}
+
+svg[data-nova-icon][width="32"],
+svg[data-nova-icon][width="36"],
+svg[data-nova-icon][width="40"],
+svg[data-nova-icon][width="48"] {
+  stroke-width: 1.45;
+}
+
+/* The pin "filled" state is the one glyph that reads as a solid mark. */
+svg[data-nova-icon="pinned"] {
+  fill: currentColor;
+  stroke-width: 1.2;
+}
+
+/* Icons never carry meaning through colour: they inherit the ink of the
+   control that owns them, in both themes. */
+.icon-btn svg[data-nova-icon],
+.btn svg[data-nova-icon] {
+  color: inherit;
+}

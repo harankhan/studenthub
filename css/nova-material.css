@@ -1,0 +1,184 @@
+/* ==========================================================================
+   NOVA — Liquid Glass material engine (Phase 6, M6.2)
+
+   Five fixed material tiers, composed entirely from the M6.1 tokens. This
+   file introduces `.nova-*` classes only: it restyles no existing component,
+   so Phases 1–5 render exactly as before. M6.3+ apply these materials.
+
+   Layer order inside every pane (spec §3):
+     backdrop → translucent surface → blur → inner highlight →
+     inner shadow → edge → depth shadow
+
+   Budget enforced here and audited by tests:
+     • at most three backdrop-blurred layers on screen
+     • 24px blur ceiling
+     • NO backdrop blur on repeated list items (tier T2)
+     • refraction on exactly one element (tier T4, the nav bubble)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Shared skeleton. Tier modifiers only re-point the private --_* variables,
+   so every pane is built the same way and cannot drift.
+   -------------------------------------------------------------------------- */
+.nova-glass {
+  --_tint: var(--nova-tint-soft);
+  --_elev: var(--nova-elev-1);
+  --_radius: var(--nova-radius-lg);
+  --_sheen: var(--nova-glass-highlight-edge);
+  --_shade: var(--nova-glass-shadow-inner);
+
+  position: relative;
+  border-radius: var(--_radius);
+  /* translucent surface — the body of the glass */
+  background-color: var(--_tint);
+  /* edge treatment — one hairline, never a heavy stroke */
+  border: 1px solid var(--nova-glass-border);
+  /* inner highlight, inner shade, then depth */
+  box-shadow:
+    inset 0 1px 0 0 var(--nova-glass-highlight-top),
+    inset 0 -1px 0 0 var(--nova-glass-highlight-edge),
+    inset 0 14px 26px -18px var(--_sheen),
+    inset 0 -18px 28px -18px var(--_shade),
+    var(--_elev);
+  /* keep each pane's compositing self-contained */
+  isolation: isolate;
+}
+
+/* Text inside glass always reads from the ink ramp, never inherits a tint. */
+.nova-glass > * {
+  position: relative;
+}
+
+/* --------------------------------------------------------------------------
+   T0 — CHROME: app bar, bottom bar, sidebar.
+   Real backdrop blur, the lightest tint, the shallowest depth: chrome should
+   feel attached to the window, not floating above the content.
+   -------------------------------------------------------------------------- */
+.nova-glass--chrome {
+  --_tint: var(--nova-tint-soft);
+  --_elev: var(--nova-elev-1);
+  --_radius: var(--nova-radius-xl);
+  backdrop-filter: saturate(var(--nova-glass-sat)) blur(var(--nova-glass-blur-md));
+  -webkit-backdrop-filter: saturate(var(--nova-glass-sat)) blur(var(--nova-glass-blur-md));
+}
+
+/* --------------------------------------------------------------------------
+   T1 — OVERLAY: dialogs, sheets, drawer, menus, toasts.
+   The strongest blur and the deepest shadow, because an overlay must clearly
+   sit in front of everything and the content behind it must stop competing.
+   -------------------------------------------------------------------------- */
+.nova-glass--overlay {
+  --_tint: var(--nova-tint-base);
+  --_elev: var(--nova-elev-3);
+  --_radius: var(--nova-radius-xl);
+  backdrop-filter: saturate(var(--nova-glass-sat)) blur(var(--nova-glass-blur-lg));
+  -webkit-backdrop-filter: saturate(var(--nova-glass-sat)) blur(var(--nova-glass-blur-lg));
+}
+
+/* Scrim behind an overlay: dims, never blurs (that blur belongs to the pane). */
+.nova-scrim {
+  position: fixed;
+  inset: 0;
+  background-color: var(--nova-scrim);
+}
+
+/* --------------------------------------------------------------------------
+   T2 — RAISED: cards and list rows.
+   Deliberately NO backdrop-filter. These repeat dozens of times in a scroll
+   view, and blurring each one is the single most expensive thing this design
+   language could do. Tint plus depth reads as glass at card scale.
+   -------------------------------------------------------------------------- */
+.nova-glass--raised {
+  --_tint: var(--nova-tint-soft);
+  --_elev: var(--nova-elev-1);
+  --_radius: var(--nova-radius-lg);
+}
+
+.nova-glass--raised:hover {
+  --_elev: var(--nova-elev-2);
+}
+
+/* --------------------------------------------------------------------------
+   T3 — INSET: inputs, selects, segmented tracks.
+   Pressed into the surface rather than raised from it: no outer depth, an
+   inner shade at the top, and the faintest rim light at the bottom.
+   -------------------------------------------------------------------------- */
+.nova-glass--inset {
+  --_radius: var(--nova-radius-md);
+  background-color: var(--nova-surface-3);
+  border: 1px solid var(--nova-glass-border);
+  box-shadow:
+    inset 0 1px 3px 0 var(--nova-glass-shadow-inner),
+    inset 0 -1px 0 0 var(--nova-glass-highlight-edge);
+}
+
+/* --------------------------------------------------------------------------
+   T4 — BUBBLE: the navigation selection object (M6.3 gives it movement).
+   The only element in the product allowed to refract its backdrop.
+   -------------------------------------------------------------------------- */
+.nova-glass--bubble {
+  --_tint: var(--nova-tint-base);
+  --_elev: var(--nova-elev-2);
+  --_radius: var(--nova-radius-pill);
+  --_sheen: var(--nova-glass-highlight-top);
+  backdrop-filter: saturate(var(--nova-glass-sat)) blur(var(--nova-glass-blur-sm));
+  -webkit-backdrop-filter: saturate(var(--nova-glass-sat)) blur(var(--nova-glass-blur-sm));
+}
+
+/* Refraction deliberately does NOT live on this tier.
+   `.nova-glass--bubble` is a reusable class, and a reusable class is exactly
+   how a product ends up with two refracting elements (the reference page and
+   the real navigation both claimed it during M6.3 verification). The filter is
+   therefore attached to the one concrete element that is allowed to have it —
+   the navigation bubble — in css/nova-nav.css. */
+
+/* --------------------------------------------------------------------------
+   Specular seam — a single hairline of light across the top of a pane.
+   Optional, used by the bubble and by chrome that needs to read as thicker.
+   -------------------------------------------------------------------------- */
+.nova-glass--specular::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  border-radius: inherit;
+  background-color: var(--nova-glass-highlight-top);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Fallbacks. Two paths, one result: an intentional, readable, opaque surface.
+     1. the engine has no backdrop-filter at all
+     2. js/core/nova.js turned glass off (unsupported or not worth the cost)
+   -------------------------------------------------------------------------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nova-glass--chrome,
+  .nova-glass--overlay,
+  .nova-glass--bubble {
+    background-color: var(--nova-surface-1);
+  }
+}
+
+:root[data-nova-glass="off"] .nova-glass--chrome,
+:root[data-nova-glass="off"] .nova-glass--overlay,
+:root[data-nova-glass="off"] .nova-glass--bubble {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background-color: var(--nova-surface-1);
+}
+
+:root[data-nova-glass="off"] .nova-glass--raised {
+  background-color: var(--nova-surface-1);
+}
+
+/* --------------------------------------------------------------------------
+   SVG filter host. Inert markup: zero size, no hit area, no announcement.
+   -------------------------------------------------------------------------- */
+.nova-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
